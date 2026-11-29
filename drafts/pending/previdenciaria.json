@@ -1,0 +1,88 @@
+{
+  "account_key": "previdenciaria",
+  "page_name": "RRS Advocacia Previdenciária",
+  "ig_username": "rrsadvocaciaprevidenciaria",
+  "topic": "BPC LOAS - Novo prazo do CadÚnico até 2027",
+  "slides": [
+    {
+      "headline": "Esse prazo extra do BPC não é seu",
+      "body": ""
+    },
+    {
+      "headline": "Novembro mudou a data",
+      "body": "Quem está no Formulário de Impossibilidade do CadÚnico ganhou mais um ano. O limite que era 31/12/2026 passou para 31/12/2027."
+    },
+    {
+      "headline": "Esse prazo é mesmo seu?",
+      "body": "Só vale para quem teve o nome incluído no Formulário de Impossibilidade até 12/05/2026. Pergunte no CRAS ou ligue 121 para confirmar."
+    },
+    {
+      "headline": "A regra que vale pra todo mundo",
+      "body": "Mesmo quem nunca passou pelo formulário precisa manter o CadÚnico atualizado há no máximo 24 meses para receber ou manter o BPC."
+    },
+    {
+      "headline": "Ganhar tempo não é motivo para esperar",
+      "body": "Se falta representante legal nomeado, o cadastro não anda até a Justiça decidir a curatela. E isso leva tempo."
+    },
+    {
+      "headline": "O que acontece se o cadastro atrasar",
+      "body": "Primeiro vem o bloqueio: 30 dias para falar com o INSS. Sem solução, o pagamento é suspenso. Quem estava no formulário pode ter o benefício cessado após 31/12/2027."
+    },
+    {
+      "headline": "O que levar para não ir duas vezes",
+      "body": "CPF de todos da família, documento do responsável familiar ou representante legal, comprovante de renda e endereço, e qualquer carta do INSS sobre bloqueio ou exigência."
+    },
+    {
+      "headline": "Mora só e é incapaz? O ponto que trava",
+      "body": "Sem representante legal formalmente nomeado, o município não consegue cadastrar. A orientação é buscar o Conselho Tutelar, a Defensoria ou o Ministério Público."
+    },
+    {
+      "headline": "Guarde esse post antes que o prazo vire problema",
+      "body": "Salva, comenta ou manda pra quem recebe BPC. Informação assim ajuda a família a não perder o benefício por desatenção."
+    }
+  ],
+  "caption": "O prazo do BPC no CadÚnico mudou de novo — mas a mudança não é para todo mundo que recebe o benefício.\n\nEm novembro de 2026, uma norma do governo prorrogou até 31 de dezembro de 2027 o prazo para quem teve o nome no Formulário de Impossibilidade do CadÚnico regularizar o cadastro da família. Antes, o limite era 31 de dezembro de 2026.\n\nA boa notícia é real, mas tem um detalhe que pouca gente percebe: quem precisa de curatela ou de um representante legal nomeado pela Justiça não resolve isso da noite para o dia. E quem nunca esteve no formulário continua precisando manter o CadÚnico atualizado a cada 24 meses, sem prazo estendido nenhum.\n\nComenta aqui se você ou alguém da sua família já passou por bloqueio ou exigência do INSS por causa do CadÚnico. E salva esse post para consultar quando precisar entender em qual grupo você está.\n\nSe o seu BPC foi bloqueado, suspenso ou você não sabe se o seu caso está no grupo do formulário, pode conversar com a nossa equipe, sem compromisso.\n\nDra. Fernanda Santos, Advogada Previdenciarista — Escritório Rafael Rocha e Santos Advocacia.\n\nO artigo completo, com o passo a passo e os documentos necessários, está no blog e pode ser lido pelo QR Code do último slide.\n\n#BPCLOAS #CadÚnico #DireitoPrevidenciário #INSS #BeneficioAssistencial #AdvogadaPrevidenciarista #DireitosSociais #JuizDeFora #MinasGerais #Previdência #AssistênciaSocial #CuratelaJurídica #DireitoDosIdosos #PessoaComDeficiência #AdvocaciaJF",
+  "qr_url": "https://www.rochaesantosadvocacia.com.br/post/bpc-loas-cad%C3%BAnico-prazo-2027-formul%C3%A1rio-de-impossibilidade",
+  "image_urls": [
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1795994059/rmhwtjc030c3dkktuucg.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1795994060/mkwia8wmx2hlatyijvpg.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1795994062/yrpvco75ftahktwdcesy.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1795994063/btfusevikmwuywplaozi.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1795994064/vxh1a2zw1uhuooxkcdvt.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1795994064/twc4cbsgxgu5btjqbeds.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1795994065/l6xi7wudisptgzn10bwz.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1795994065/k4opac0v7w24wd4psid5.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1795994067/lyyqjeis161olsk2mbfi.png"
+  ],
+  "generated_at": "2026-11-29T23:14:28+00:00",
+  "origin": "blog",
+  "mode": "sombra",
+  "source_post": {
+    "title": "BPC LOAS CadÚnico Prazo 2027 Formulário de Impossibilidade: Quem Ganhou Mais Tempo e o Que Fazer Agora (2026)",
+    "link": "https://www.rochaesantosadvocacia.com.br/post/bpc-loas-cad%C3%BAnico-prazo-2027-formul%C3%A1rio-de-impossibilidade",
+    "categories": [
+      "Previdenciário"
+    ]
+  },
+  "review": {
+    "aprovado": true,
+    "nota": 9,
+    "problemas": [
+      {
+        "onde": "legenda",
+        "gravidade": "ajuste",
+        "descricao": "A frase 'O artigo completo [...] está no blog e pode ser lido pelo QR Code do último slide' menciona o blog além do QR Code. Não é link nem endereço de site, então não bloqueia, mas a regra pede que o artigo seja indicado só pelo QR Code.",
+        "correcao": "Simplificar para algo como: 'O artigo completo, com o passo a passo e os documentos necessários, pode ser lido pelo QR Code do último slide.'"
+      },
+      {
+        "onde": "slide 1",
+        "gravidade": "ajuste",
+        "descricao": "O gancho 'Esse prazo extra do BPC não é seu' é forte, mas o tom negativo pode soar como provocação. Funciona, mas há espaço para um gancho que una curiosidade e utilidade.",
+        "correcao": "Opcional: testar variação como 'O prazo extra do BPC não é para todo mundo' para suavizar sem perder o anzol."
+      }
+    ],
+    "resumo": "Carrossel sólido, fiel ao artigo em todos os dados (datas 12/05/2026, 31/12/2026→31/12/2027, 24 meses, 121, documentos, etapas de bloqueio/suspensão/cessação), sem violações da OAB, assinatura e QR Code corretos e sem OAB na legenda. Imagens legíveis, sem corte ou espaçamento quebrado. Aprovado com dois ajustes cosméticos."
+  },
+  "review_rounds": 1,
+  "issue_number": 7
+}

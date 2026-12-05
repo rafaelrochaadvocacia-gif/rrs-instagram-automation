@@ -1,6 +1,6 @@
 {
   "_comment": "mode: 'sombra' = o revisor da o parecer e Rafael confirma a publicacao; 'automatico' = publica direto quando o revisor aprova. Criar o arquivo PAUSAR na raiz do repositorio suspende tudo.",
-  "mode": "sombra",
+  "mode": "automatico",
   "feed_url": "https://www.rochaesantosadvocacia.com.br/blog-feed.xml",
   "max_per_account_per_run": 1,
   "review_max_rounds": 2,

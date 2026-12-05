@@ -26,7 +26,7 @@ import shutil
 import requests
 from datetime import datetime, timezone
 
-from publish_instagram import publish_carousel, publish_facebook_carousel, refresh_page_access_token
+from publish_instagram import publish_carousel, publish_facebook_carousel, redact, refresh_page_access_token
 
 DRAFTS_PENDING_DIR = os.path.join(os.path.dirname(__file__), "..", "drafts", "pending")
 DRAFTS_PUBLISHED_DIR = os.path.join(os.path.dirname(__file__), "..", "drafts", "published")
@@ -87,8 +87,8 @@ def run(account_key: str):
         draft["facebook_post_id"] = facebook_post_id
         print(f"[{account_key}] publicado no Facebook! post_id={facebook_post_id}")
     except Exception as e:
-        draft["facebook_error"] = str(e)[:500]
-        print(f"[{account_key}] AVISO: falha ao publicar no Facebook (Instagram ja publicado com sucesso). Erro: {str(e)[:500]}")
+        draft["facebook_error"] = redact(e)[:500]
+        print(f"[{account_key}] AVISO: falha ao publicar no Facebook (Instagram ja publicado com sucesso). Erro: {redact(e)[:500]}")
 
     os.makedirs(DRAFTS_PUBLISHED_DIR, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")

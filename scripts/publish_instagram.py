@@ -7,12 +7,43 @@ Pagina do Facebook vinculada, usando o mesmo Page Access Token.
 """
 import json
 import os
+import re
 import time
 
 import requests
 
 GRAPH_API_VERSION = "v25.0"
 GRAPH_API_BASE = f"https://graph.facebook.com/{GRAPH_API_VERSION}"
+
+_TOKEN_QS_RE = re.compile(r"access_token=[^&\s\"'>)]+", re.IGNORECASE)
+_TOKEN_RE = re.compile(r"EAA[A-Za-z0-9]+")
+
+
+def redact(text) -> str:
+    """Remove tokens de acesso de qualquer texto (logs, mensagens de erro, JSON salvo)."""
+    text = _TOKEN_QS_RE.sub("access_token=REDACTED", str(text))
+    return _TOKEN_RE.sub("REDACTED", text)
+
+
+def _check(resp, what: str) -> None:
+    """Valida a resposta: em nao-2xx levanta RuntimeError com o erro da Meta
+    (message/type/code/subcode/fbtrace_id), sem a URL nem tokens."""
+    if resp.ok:
+        return
+    detail = None
+    try:
+        err = resp.json().get("error")
+        if isinstance(err, dict) and err.get("message"):
+            detail = (
+                f"{err.get('message')} (type={err.get('type')}, code={err.get('code')}, "
+                f"subcode={err.get('error_subcode')}, fbtrace_id={err.get('fbtrace_id')})"
+            )
+    except Exception:
+        pass
+    if detail is None:
+        detail = (resp.text or "")[:300]
+    raise RuntimeError(redact(f"{what}: HTTP {resp.status_code} - {detail}"))
+
 
 def refresh_page_access_token(page_id: str, system_user_token: str) -> str:
     """Troca o token do System User (permanente, nunca expira) por um Page Access
@@ -24,7 +55,7 @@ def refresh_page_access_token(page_id: str, system_user_token: str) -> str:
         params={"fields": "access_token", "access_token": system_user_token},
         timeout=30,
     )
-    resp.raise_for_status()
+    _check(resp, "refresh_page_access_token")
     return resp.json()["access_token"]
 
 def upload_to_cloudinary(image_path: str) -> str:
@@ -51,7 +82,7 @@ def upload_to_cloudinary(image_path: str) -> str:
             },
             timeout=60,
         )
-    resp.raise_for_status()
+    _check(resp, "upload_to_cloudinary")
     return resp.json()["secure_url"]
 
 def _create_media_container(ig_business_id: str, image_url: str, access_token: str, is_carousel_item: bool) -> str:
@@ -63,7 +94,7 @@ def _create_media_container(ig_business_id: str, image_url: str, access_token: s
     if is_carousel_item:
         payload["is_carousel_item"] = "true"
     resp = requests.post(url, data=payload, timeout=60)
-    resp.raise_for_status()
+    _check(resp, "_create_media_container")
     return resp.json()["id"]
 
 def _wait_until_ready(container_id: str, access_token: str, timeout_s: int = 120):
@@ -71,7 +102,7 @@ def _wait_until_ready(container_id: str, access_token: str, timeout_s: int = 120
     start = time.time()
     while time.time() - start < timeout_s:
         resp = requests.get(url, params={"fields": "status_code", "access_token": access_token}, timeout=30)
-        resp.raise_for_status()
+        _check(resp, "_wait_until_ready")
         status = resp.json().get("status_code")
         if status == "FINISHED":
             return
@@ -101,7 +132,7 @@ def publish_carousel(ig_business_id: str, access_token: str, image_urls: list[st
         },
         timeout=60,
     )
-    resp.raise_for_status()
+    _check(resp, "publish_carousel (carrossel)")
     carousel_container_id = resp.json()["id"]
 
     _wait_until_ready(carousel_container_id, access_token)
@@ -112,7 +143,7 @@ def publish_carousel(ig_business_id: str, access_token: str, image_urls: list[st
         data={"creation_id": carousel_container_id, "access_token": access_token},
         timeout=60,
     )
-    resp.raise_for_status()
+    _check(resp, "publish_carousel (media_publish)")
     return resp.json()["id"]
 
 def publish_from_local_files(ig_business_id: str, access_token: str, image_paths: list[str], caption: str) -> str:
@@ -124,7 +155,7 @@ def _get_page_id(access_token: str) -> str:
     """Descobre o ID da Pagina do Facebook a partir do proprio Page Access Token
     (uma Page Access Token, ao chamar /me, retorna os dados da propria Pagina)."""
     resp = requests.get(f"{GRAPH_API_BASE}/me", params={"access_token": access_token}, timeout=30)
-    resp.raise_for_status()
+    _check(resp, "_get_page_id")
     return resp.json()["id"]
 
 def publish_facebook_carousel(access_token: str, image_urls: list[str], caption: str) -> str:
@@ -147,7 +178,7 @@ def publish_facebook_carousel(access_token: str, image_urls: list[str], caption:
             },
             timeout=60,
         )
-        resp.raise_for_status()
+        _check(resp, "publish_facebook_carousel (photos)")
         media_ids.append(resp.json()["id"])
 
     attached_media = json.dumps([{"media_fbid": media_id} for media_id in media_ids])
@@ -160,5 +191,5 @@ def publish_facebook_carousel(access_token: str, image_urls: list[str], caption:
         },
         timeout=60,
     )
-    resp.raise_for_status()
+    _check(resp, "publish_facebook_carousel (feed)")
     return resp.json()["id"]

@@ -1,0 +1,95 @@
+{
+  "account_key": "tributaria",
+  "page_name": "RRS Advocacia Tributária",
+  "ig_username": "rrsadvocaciatributaria",
+  "topic": "Parcelamento PGFN 2026 x Transação com desconto",
+  "slides": [
+    {
+      "headline": "Você pode estar pagando mais do que devia",
+      "body": ""
+    },
+    {
+      "headline": "Parcelamento comum: sem desconto nenhum",
+      "body": "Até 60 parcelas mensais, mas você paga o valor total da dívida, corrigido pela Selic mais 1% a cada mês."
+    },
+    {
+      "headline": "O detalhe que quase todo mundo ignora",
+      "body": "Pedir o parcelamento equivale a confessar a dívida. Se você acha que o valor está errado, perde a chance de discutir depois."
+    },
+    {
+      "headline": "Existe um caminho com desconto real",
+      "body": "A transação tributária (Edital PGDAU nº 6/2026) pode reduzir até 100% dos juros e multas, limitado a 65% da dívida (ou 70% para pessoa física, MEI, ME e EPP)."
+    },
+    {
+      "headline": "Mas o desconto não é automático",
+      "body": "Ele depende da nota de capacidade de pagamento que a PGFN atribui à sua empresa — e essa nota pode estar desatualizada ou mal calculada."
+    },
+    {
+      "headline": "Quanto isso muda na prática?",
+      "body": "Em uma simulação hipotética de R$120 mil: o parcelamento comum soma R$120 mil; a transação, em cenário favorável, pode cair para R$70 mil — R$50 mil de diferença."
+    },
+    {
+      "headline": "Essa condição tem data para acabar",
+      "body": "A adesão ao Edital PGDAU nº 6/2026 foi prorrogada até 29 de janeiro de 2027, às 19h. Depois disso, essa condição pode não estar mais disponível."
+    },
+    {
+      "headline": "Perdeu um parcelamento? Ainda há saída",
+      "body": "Com o reparcelamento, é possível voltar a parcelar — mas a primeira parcela sobe para 10% da dívida, ou 20% se já houve um reparcelamento antes."
+    },
+    {
+      "headline": "4 perguntas antes de assinar qualquer coisa",
+      "body": "A dívida está correta? Quanto cabe no seu caixa? Qual é a sua capacidade de pagamento? Você precisa de certidão agora?"
+    },
+    {
+      "headline": "Guarde este post antes de decidir",
+      "body": "Salve este post, compartilhe com quem precisa decidir e, se for sua vez, fale com quem entende do assunto."
+    }
+  ],
+  "caption": "Duas opções chegaram juntas: parcelar a dívida com a PGFN ou negociar com desconto. A pergunta que fica é qual delas pesa menos no caixa.\n\nSe a sua empresa (ou você, pessoa física) tem inscrição em dívida ativa da União, sabe que cada mês de indecisão custa juros. E quem já teve um parcelamento rompido por atraso também tem um caminho de volta — mas com uma condição que pouca gente conhece.\n\nO parcelamento comum divide a dívida em até 60 parcelas, sem nenhum desconto. Já a transação tributária pode reduzir juros e multas, mas depende da capacidade de pagamento que a PGFN atribui ao seu caso — e tem data para acabar: a adesão ao edital em vigor vai até 29 de janeiro de 2027.\n\nSalva esse carrossel para comparar os dois caminhos quando a sua dívida chegar, e comenta aqui se você já passou por essa decisão.\n\nSe quiser entender qual caminho se encaixa na sua situação, fale com a nossa equipe — sem compromisso. Dr. Rafael Rocha, Advogado Tributarista — Escritório Rafael Rocha e Santos Advocacia.\n\nO artigo completo está no blog e pode ser lido pelo QR Code do último slide.\n\n#DireitoTributário #PGFN #DívidaAtiva #TransaçãoTributária #ParcelamentoFiscal #AdvocaciaTributária #DireitoEmpresarial #JuizDeFora #MinasGerais #RRSAdvocacia #DívidaComAUniao #PlanejamentoTributário #GestãoFiscal #AdvogadoTributarista",
+  "qr_url": "https://www.rochaesantosadvocacia.com.br/post/parcelamento-da-pgfn",
+  "image_urls": [
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1796885904/edg6trhdh3mb4riffcy4.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1796885905/fwi5rdaim6aejn7kodzp.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1796885905/vxvkufvbmz6jjisw5sto.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1796885906/jcmz21z0sze0mf6u4h5z.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1796885907/h3bvcxtylj1xaa5o7dkj.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1796885908/v197ao5kkpsqhyqsja3a.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1796885909/uouiwvrdhlfc0hcst8ll.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1796885909/forkdogrwnofeltptwxu.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1796885910/dznsnfqmfrgdxkfgkjjn.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1796885911/zwm9awri9rz6qs2gkkju.png"
+  ],
+  "generated_at": "2026-12-10T06:58:31+00:00",
+  "origin": "blog",
+  "mode": "automatico",
+  "source_post": {
+    "title": "Parcelamento da PGFN em 2026: Parcelar ou Negociar com Desconto? Como Escolher o Caminho Certo Para a Sua Dívida",
+    "link": "https://www.rochaesantosadvocacia.com.br/post/parcelamento-da-pgfn",
+    "categories": [
+      "Tributário empresarial"
+    ]
+  },
+  "review": {
+    "aprovado": true,
+    "nota": 9,
+    "problemas": [
+      {
+        "onde": "legenda",
+        "gravidade": "ajuste",
+        "descricao": "A hashtag #DívidaComAUniao esta sem o til em 'Uniao', ficando inconsistente com as demais hashtags acentuadas da legenda (#DireitoTributário, #TransaçãoTributária).",
+        "correcao": "Trocar por #DívidaComAUnião (ou padronizar removendo acentos de todas, se preferir uniformidade)."
+      },
+      {
+        "onde": "slide 1",
+        "gravidade": "ajuste",
+        "descricao": "O gancho 'Você pode estar pagando mais do que devia' e bom, mas generico. Poderia amarrar melhor ao tema fiscal/PGFN para filtrar o publico certo logo no primeiro slide.",
+        "correcao": "Considerar algo como 'Dívida na PGFN? Você pode estar pagando mais do que devia' para conectar gancho e tema de imediato."
+      }
+    ],
+    "resumo": "Carrossel fiel ao artigo-fonte (prazos, percentuais, valores e edital conferem), sem violacoes da OAB, imagens legiveis, QR Code e assinatura integros no slide 10. Aprovado; apenas dois ajustes cosmeticos opcionais."
+  },
+  "review_rounds": 1,
+  "published_at": "2026-12-10T06:59:28.464789+00:00",
+  "media_id": "17979181380186945",
+  "facebook_post_id": "239120845954663_122332531070226285"
+}

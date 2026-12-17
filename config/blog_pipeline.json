@@ -9,7 +9,8 @@
   "category_map": [
     {"categories": ["Previdenciário"], "account": "previdenciaria"},
     {"categories": ["Tributário empresarial"], "account": "tributaria"},
-    {"categories": ["Tributário pessoa física"], "account": "isenta"},
+    {"categories": ["Tributário pessoa física"], "title_keywords": ["isenç", "isenc", "isent", "doença grave", "doenca grave", "moléstia", "molestia"], "account": "isenta"},
+    {"categories": ["Tributário pessoa física"], "account": "tributaria"},
     {"categories": ["Direito de Família", "Divórcio"], "account": "familia"}
   ]
 }

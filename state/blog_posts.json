@@ -190,6 +190,14 @@
       "account": "isenta",
       "title": "Isenção de Imposto de Renda Até 5 Mil: Quem Tem Doença Grave Ainda Precisa Pedir a Sua? (2026)",
       "at": "2026-12-21T23:40:31+00:00"
+    },
+    "https://www.rochaesantosadvocacia.com.br/post/equipara%C3%A7%C3%A3o-hospitalar-cl%C3%ADnica-odontol%C3%B3gica": {
+      "status": "erro",
+      "account": "tributaria",
+      "title": "Equiparação Hospitalar Clínica Odontológica: O Que o STJ Decidiu e o Que Muda no IRPJ e na CSLL (2026)",
+      "attempts": 1,
+      "error": "claude -p falhou (codigo 1)\nstdout: {\"duration_api_ms\":0,\"stop_reason\":\"stop_sequence\",\"session_id\":\"3f0964cb-8bd5-4009-8602-b9fc2a7be233\",\"total_cost_usd\":0,\"usage\":{\"output_tokens_details\":{\"thinking_tokens\":0},\"input_tokens\":0,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"\",\"",
+      "at": "2026-12-23T21:59:07+00:00"
     }
   }
 }

@@ -1,0 +1,70 @@
+name: Publicar campanha (imagem unica + story)
+
+on:
+  workflow_dispatch: # sempre manual
+    inputs:
+      campaign:
+        description: "Pasta da campanha em campaigns/"
+        required: true
+        type: string
+        default: "natal2026"
+      account_key:
+        description: "Conta em que a campanha sera publicada"
+        required: true
+        type: choice
+        options:
+          - previdenciaria
+          - isenta
+          - tributaria
+
+permissions:
+  contents: write
+
+# uma execucao por campanha+conta de cada vez, para nao duplicar o post
+concurrency:
+  group: campaign-${{ github.event.inputs.campaign }}-${{ github.event.inputs.account_key }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositorio
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }} # pega o registro gravado por uma execucao anterior
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias Python
+        run: pip install -r requirements.txt
+
+      - name: Publicar campanha (${{ github.event.inputs.account_key }})
+        env:
+          ACCOUNT_KEY: ${{ github.event.inputs.account_key }}
+          CAMPAIGN: ${{ github.event.inputs.campaign }}
+          INSTAGRAM_ACCOUNTS_JSON: ${{ secrets.INSTAGRAM_ACCOUNTS_JSON }}
+          META_SYSTEM_USER_TOKEN: ${{ secrets.META_SYSTEM_USER_TOKEN }}
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+        working-directory: scripts
+        run: python publish_campaign.py
+
+      - name: Registrar publicacao no repositorio (com retry em caso de push concorrente)
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git add campaigns/
+            git commit -m "Campanha publicada: ${{ github.event.inputs.account_key }}" || echo "nada para commitar"
+            if git pull --rebase origin main && git push origin main; then
+              echo "push ok"
+              break
+            fi
+            echo "Push falhou, tentando novamente ($i)..."
+            sleep $((RANDOM % 8 + 2))
+          done

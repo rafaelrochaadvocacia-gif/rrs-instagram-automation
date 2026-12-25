@@ -193,3 +193,48 @@ def publish_facebook_carousel(access_token: str, image_urls: list[str], caption:
     )
     _check(resp, "publish_facebook_carousel (feed)")
     return resp.json()["id"]
+
+
+def _publish_container(ig_business_id: str, access_token: str, payload: dict, what: str) -> str:
+    """Cria um container com o payload dado, espera processar e publica. Retorna o media id."""
+    resp = requests.post(
+        f"{GRAPH_API_BASE}/{ig_business_id}/media",
+        data={**payload, "access_token": access_token},
+        timeout=60,
+    )
+    _check(resp, f"{what} (container)")
+    container_id = resp.json()["id"]
+
+    _wait_until_ready(container_id, access_token)
+
+    resp = requests.post(
+        f"{GRAPH_API_BASE}/{ig_business_id}/media_publish",
+        data={"creation_id": container_id, "access_token": access_token},
+        timeout=60,
+    )
+    _check(resp, f"{what} (media_publish)")
+    return resp.json()["id"]
+
+def publish_single_image(ig_business_id: str, access_token: str, image_url: str, caption: str) -> str:
+    """Publica uma unica imagem no feed do Instagram. Retorna o media id."""
+    return _publish_container(
+        ig_business_id, access_token, {"image_url": image_url, "caption": caption}, "publish_single_image"
+    )
+
+def publish_story(ig_business_id: str, access_token: str, image_url: str) -> str:
+    """Publica uma imagem como story do Instagram. Retorna o media id."""
+    return _publish_container(
+        ig_business_id, access_token, {"image_url": image_url, "media_type": "STORIES"}, "publish_story"
+    )
+
+def publish_facebook_photo(access_token: str, image_url: str, caption: str) -> str:
+    """Publica uma foto com legenda na Pagina do Facebook vinculada. Retorna o ID do post."""
+    page_id = _get_page_id(access_token)
+    resp = requests.post(
+        f"{GRAPH_API_BASE}/{page_id}/photos",
+        data={"url": image_url, "caption": caption, "access_token": access_token},
+        timeout=60,
+    )
+    _check(resp, "publish_facebook_photo")
+    data = resp.json()
+    return data.get("post_id") or data["id"]

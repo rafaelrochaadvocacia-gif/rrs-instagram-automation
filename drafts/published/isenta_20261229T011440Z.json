@@ -1,0 +1,107 @@
+{
+  "account_key": "isenta",
+  "page_name": "RRS Advocacia Isenta",
+  "ig_username": "rrsadvocacia.isenta",
+  "topic": "Aposentado e Imposto de Renda: valor, idade e doença grave",
+  "slides": [
+    {
+      "headline": "Aposentado: esse desconto de IR está certo?",
+      "body": ""
+    },
+    {
+      "headline": "Em regra, paga. Mas há 3 portas",
+      "body": "A lei pode reduzir ou zerar o imposto olhando para o valor que você recebe, sua idade e sua saúde. Muita gente só usa a primeira. Você já conferiu as outras duas?"
+    },
+    {
+      "headline": "Porta 1: quanto você recebe",
+      "body": "Em 2026, rendimento tributável de até R$ 5.000 no mês zera o imposto. De R$ 5.000,01 a R$ 7.350, a redução diminui aos poucos. Acima disso, ela não existe."
+    },
+    {
+      "headline": "Porta 2: fez 65 anos?",
+      "body": "Desde o mês do aniversário, até R$ 1.903,98 mensais de aposentadoria ou pensão ficam isentos, além da faixa livre da tabela. Com duas fontes, o limite é um só."
+    },
+    {
+      "headline": "Porta 3: a doença grave",
+      "body": "A isenção alcança o valor inteiro da aposentadoria, reforma ou pensão, sem idade mínima nem teto. Vale até se a doença surgiu depois da aposentadoria."
+    },
+    {
+      "headline": "Quais doenças entram?",
+      "body": "Câncer, cardiopatia grave, nefropatia grave, Parkinson, esclerose múltipla e cegueira são algumas. A lista da lei é a que vale: ser aposentado por invalidez, sozinho, não basta."
+    },
+    {
+      "headline": "Quanto isso pesa no bolso?",
+      "body": "Exemplo hipotético: 70 anos, R$ 10 mil de uma só fonte, sem deduções. O IR seria de R$ 1.317,68 por mês. Com a isenção por doença grave reconhecida, iria a zero."
+    },
+    {
+      "headline": "Não tem laudo oficial?",
+      "body": "Na Justiça, o laudo do seu médico pode bastar, e doença controlada não tira o direito (Súmulas 598 e 627 do STJ). Direto na fonte pagadora, a lei pede laudo médico oficial."
+    },
+    {
+      "headline": "E o que já foi descontado?",
+      "body": "O imposto pago a mais pode voltar, em regra dos últimos 5 anos, corrigido pela Selic. Mas atenção: mês a mês, os pagamentos mais antigos saem do alcance do pedido."
+    },
+    {
+      "headline": "Salve e confira seu contracheque",
+      "body": "Envie a quem cuida de um aposentado e comente qual porta você não conhecia. Ficou em dúvida? Fale com a equipe, sem compromisso."
+    }
+  ],
+  "caption": "O imposto descontado da sua aposentadoria todo mês pode ser maior do que deveria.\n\nQuem recebe aposentadoria, pensão ou reforma militar, e também quem cuida dessa pessoa, precisa olhar para três pontos: valor do benefício, idade e saúde.\n\nO ponto que muda a conta: para doenças graves previstas em lei, a isenção não depende da idade nem do valor recebido. E, segundo o STJ, a doença estar controlada não retira o direito.\n\nSalve para conferir com o contracheque em mãos e envie para a família. Qual dessas três portas você ainda não conhecia? Conte nos comentários.\n\nSe quiser entender como essas regras se aplicam ao seu caso, fale com a nossa equipe, sem compromisso. Dr. Rafael Rocha, Advogado Especialista em Isenção de Imposto de Renda -- Escritório Rafael Rocha e Santos Advocacia.\n\nO artigo completo está no blog e pode ser lido pelo QR Code do último slide.\n\n#impostoderenda #aposentado #aposentadoria #pensionista #inss #isencaodeimpostoderenda #isencaoir #doencagrave #militarreformado #direitotributario #direitodoaposentado #advocacia #juizdefora #juizdeforamg",
+  "qr_url": "https://www.rochaesantosadvocacia.com.br/post/aposentado-paga-imposto-de-renda",
+  "image_urls": [
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798506802/o57mwpyljwhjpcivpouh.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798506802/xieq3fmqvnvvtmefth4j.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798506803/bev4kscdmxcwqayza2hc.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798506803/dgyxagmqgcgcfawaa3l8.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798506804/wcc4vufufuqnxdpyenws.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798506804/so4v8hiwio4ya6ihzakb.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798506805/kdejmjsjw4plxq96qwtv.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798506805/ps64mdtutlzouln015hl.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798506805/ymlbf1ifqzm5smqsqswx.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798506806/wkzoweidd8ssknoac54p.png"
+  ],
+  "generated_at": "2026-12-29T01:13:26+00:00",
+  "origin": "blog",
+  "mode": "automatico",
+  "source_post": {
+    "title": "Aposentado Paga Imposto de Renda? O Que Vale em 2026 por Idade, Valor da Aposentadoria e Doença Grave",
+    "link": "https://www.rochaesantosadvocacia.com.br/post/aposentado-paga-imposto-de-renda",
+    "categories": [
+      "Tributário pessoa física"
+    ]
+  },
+  "review": {
+    "aprovado": true,
+    "nota": 8.5,
+    "problemas": [
+      {
+        "onde": "slide 10",
+        "gravidade": "ajuste",
+        "descricao": "O texto creme translúcido sobre o fundo laranja tem contraste baixo, sobretudo em 'Aponte a câmera para o QR Code', no título do autor e no nome do escritório. Continua legível, mas exige esforço, e parte do público é idosa.",
+        "correcao": "Usar branco 100% opaco ou marrom-escuro (o mesmo dos slides pares) no corpo do texto e na assinatura, ou escurecer o fundo laranja."
+      },
+      {
+        "onde": "slide 3",
+        "gravidade": "ajuste",
+        "descricao": "A quebra de linha separa 'R$' de '7.350', o que atrapalha a leitura do valor.",
+        "correcao": "Usar espaço não separável entre 'R$' e o número em todos os valores."
+      },
+      {
+        "onde": "slide 7",
+        "gravidade": "ajuste",
+        "descricao": "O exemplo diz 'sem deduções', mas o valor de R$ 1.317,68 já considera a parcela isenta dos 65 anos (R$ 1.903,98), como no artigo. Quem refizer a conta sem essa parcela chegará a outro número.",
+        "correcao": "Trocar por: 'Exemplo hipotético: 70 anos, R$ 10 mil de uma só fonte, sem outras deduções. Já com a parcela dos 65 anos, o IR seria de R$ 1.317,68 por mês. Com a isenção por doença grave reconhecida, iria a zero.'"
+      },
+      {
+        "onde": "slide 2",
+        "gravidade": "ajuste",
+        "descricao": "O título 'Em regra, paga. Mas há 3 portas' responde a uma pergunta que a capa não faz: ela pergunta se o desconto está certo, não se o aposentado paga IR. A ligação entre os dois slides fica um pouco solta.",
+        "correcao": "Trocar por 'Aposentado paga IR, em regra. Mas há 3 portas'."
+      }
+    ],
+    "resumo": "Os valores, prazos, súmulas e requisitos conferem com o artigo-fonte, a linguagem respeita as regras da OAB e a assinatura está correta, sem número de OAB nem link na legenda. As imagens estão íntegras e o QR Code está inteiro e visível; restam apenas ajustes, com prioridade para o contraste do último slide."
+  },
+  "review_rounds": 1,
+  "published_at": "2026-12-29T01:14:20.663419+00:00",
+  "media_id": "18445163014179949",
+  "facebook_post_id": "234156119783270_122318276642215380"
+}

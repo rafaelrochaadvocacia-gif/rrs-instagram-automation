@@ -31,7 +31,7 @@ Os temas acima são exemplos das áreas de atuação, não uma lista fechada: ca
 4. **Uma ideia por slide**, no máximo 30 a 40 palavras.
 5. **Concreto vence abstrato:** números do artigo, prazos, artigos de lei, situação de pessoa hipotética apresentada com "Imagine…".
 6. **Sem inimigo, sem medo, sem promessa.** Nada de "o INSS tem pavor", "você vai receber R$ X", "garantido".
-7. **Legenda:** os primeiros 125 caracteres trazem o termo que a pessoa pesquisa; 3 a 5 hashtags; link do artigo só no Facebook; QR code no último slide. Assinatura com número da OAB no último slide e na legenda.
+7. **Legenda:** os primeiros 125 caracteres trazem o termo que a pessoa pesquisa; 3 a 5 hashtags; link do artigo só no Facebook; QR code no último slide. Assinatura com número da OAB no último slide e na legenda. Fechamento padrão de carrosséis (último slide e legenda) e Reels (cena final e legenda): "Salve e envie a quem precisa saber disso. Siga @<perfil> para mais informações como esta."
 8. **Reels sem rosto:** 25 a 40 s, gancho em até 3 s, ilustração ou animação em vez de tela só de texto, rótulo "Informações de IA" quando houver voz ou imagem de IA. Mesmo tema e artigo do carrossel; voz feminina em previdenciário e família, masculina em tributária e isenção de IR; um a cada dois dias, no início.
 9. **Conteúdo próprio e original.** Nada de repost, marca d'água de outro app ou template copiado.
 10. **Rafael aprova antes de publicar:** carrosséis slide a slide e cada roteiro de Reels. Sem aprovação, não sai.
@@ -178,7 +178,7 @@ NÃO PODE: repetir o título, começar com "Neste post vamos falar sobre…", de
 | 7 | Erro comum ou ponto de atenção | "O erro mais comum é…" |
 | 8 | Resumo / checklist | 3 a 5 itens curtos, feito para salvar |
 | 9 | Fechamento | Frase de síntese + CTA permitido |
-| 10 | QR code | QR do artigo + "Artigo completo no blog" + assinatura com número da OAB (3.7) |
+| 10 | QR code | QR do artigo + "Artigo completo no blog" + assinatura com número da OAB (3.7) + "Salve e envie a quem precisa saber disso. Siga @<perfil> para mais informações como esta." |
 
 Variações: com 8 slides, juntar 3 e 4; com 12, desdobrar requisitos. Ver testes na seção 6.
 
@@ -206,6 +206,7 @@ Princípios de fundo [Heurística]: casar o gancho com o nível de consciência 
 ### 3.6 Fechamento e CTA
 
 **Permitidos:**
+- **Fechamento padrão** de carrosséis (último slide e legenda) e Reels (cena final e legenda): "Salve e envie a quem precisa saber disso. Siga @<perfil> para mais informações como esta." (@<perfil> é o handle da própria conta.)
 - "Salve para conferir depois."
 - "Envie para quem está passando por isso."
 - "Artigo completo no blog: aponte a câmera para o QR code."
@@ -216,7 +217,7 @@ Princípios de fundo [Heurística]: casar o gancho com o nível de consciência 
 ### 3.7 Legenda
 
 - **Primeiros 125 caracteres** (antes do "mais"): o termo pesquisado + a dúvida principal. Ex.: "Isenção de imposto de renda por doença grave: quem é aposentado e teve câncer pode pedir, mesmo depois da cura?"
-- **Estrutura:** (1) abertura com termo de busca; (2) 3 a 6 linhas resumindo o conteúdo, com a base legal; (3) frase de salvamento ou envio; (4) assinatura da conta, com número da OAB (tabela abaixo).
+- **Estrutura:** (1) abertura com termo de busca; (2) 3 a 6 linhas resumindo o conteúdo, com a base legal; (3) fechamento padrão: "Salve e envie a quem precisa saber disso. Siga @<perfil> para mais informações como esta."; (4) assinatura da conta, com número da OAB (tabela abaixo).
 - **Hashtags:** 3 a 5, específicas (#isencaoimpostoderenda, #bpcloas, #execucaofiscal). Nada de #advogado genérico em excesso.
 - **Link do artigo:** só na legenda do Facebook. No Instagram, o caminho é o QR code no último slide.
 - NÃO PODE: emojis em excesso (máximo 3), caixa alta em frase inteira, promessa, preço.
@@ -274,7 +275,7 @@ Narração em português: cerca de 2,2 a 2,5 palavras por segundo (65 a 75 palav
 | 3 a 10 s | Problema | A situação comum, em uma frase |
 | 10 a 15 s | Virada | "Só que…", "Mas a lei diz…" |
 | 15 a 32 s | Resposta | 2 ou 3 pontos concretos, com base legal |
-| 32 a 40 s | CTA informativo | "Salve", "envie", "artigo completo no link da bio" |
+| 32 a 40 s | CTA informativo | Cena final e legenda: "Salve e envie a quem precisa saber disso. Siga @<perfil> para mais informações como esta."; "artigo completo no link da bio" |
 
 Duração [Evidência, Buffer nov/2026]: 90 a 179 s tiveram +7,4% de alcance e 30 a 59 s, +2,7%; acima de 180 s, −49%. Começamos com 25 a 40 s por produção e retenção; testar versões de 60 a 90 s (seção 6).
 

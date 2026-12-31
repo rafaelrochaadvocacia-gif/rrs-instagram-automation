@@ -1,0 +1,73 @@
+name: Publicar Reels
+
+on:
+  workflow_dispatch: # sempre manual, depois da aprovacao do roteiro
+    inputs:
+      account_key:
+        description: "Conta em que o Reels sera publicado"
+        required: true
+        type: choice
+        options:
+          - previdenciaria
+          - isenta
+          - tributaria
+          - familia
+      reel_dir:
+        description: "Pasta em reels/ (ex.: 2027-01-05_bpc-loas-negado)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+# uma execucao por Reels+conta de cada vez, para nao duplicar o post
+concurrency:
+  group: reel-${{ github.event.inputs.reel_dir }}-${{ github.event.inputs.account_key }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout do repositorio
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }} # pega o registro gravado por uma execucao anterior
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias Python
+        run: pip install -r requirements.txt
+
+      - name: Publicar Reels (${{ github.event.inputs.account_key }})
+        env:
+          ACCOUNT_KEY: ${{ github.event.inputs.account_key }}
+          REEL_DIR: ${{ github.event.inputs.reel_dir }}
+          INSTAGRAM_ACCOUNTS_JSON: ${{ secrets.INSTAGRAM_ACCOUNTS_JSON }}
+          META_SYSTEM_USER_TOKEN: ${{ secrets.META_SYSTEM_USER_TOKEN }}
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+        working-directory: scripts
+        run: python publish_reel.py
+
+      - name: Registrar publicacao no repositorio (com retry em caso de push concorrente)
+        if: always()
+        env:
+          ACCOUNT_KEY: ${{ github.event.inputs.account_key }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git add reels/ || echo "pasta reels/ ausente"
+            git commit -m "Reels publicado: $ACCOUNT_KEY" || echo "nada para commitar"
+            if git pull --rebase origin main && git push origin main; then
+              echo "push ok"
+              break
+            fi
+            echo "Push falhou, tentando novamente ($i)..."
+            sleep $((RANDOM % 8 + 2))
+          done

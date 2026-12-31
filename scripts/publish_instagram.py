@@ -58,7 +58,11 @@ def refresh_page_access_token(page_id: str, system_user_token: str) -> str:
     _check(resp, "refresh_page_access_token")
     return resp.json()["access_token"]
 
-def upload_to_cloudinary(image_path: str) -> str:
+def upload_video_to_cloudinary(video_path: str) -> str:
+    """Sobe um video no Cloudinary e retorna a URL publica."""
+    return upload_to_cloudinary(video_path, resource_type="video", timeout=600)
+
+def upload_to_cloudinary(image_path: str, resource_type: str = "image", timeout: int = 60) -> str:
     cloud_name = os.environ["CLOUDINARY_CLOUD_NAME"]
     api_key = os.environ["CLOUDINARY_API_KEY"]
     api_secret = os.environ["CLOUDINARY_API_SECRET"]
@@ -70,7 +74,7 @@ def upload_to_cloudinary(image_path: str) -> str:
     params_to_sign = f"timestamp={timestamp}"
     signature = hashlib.sha1(f"{params_to_sign}{api_secret}".encode()).hexdigest()
 
-    url = f"https://api.cloudinary.com/v1_1/{cloud_name}/image/upload"
+    url = f"https://api.cloudinary.com/v1_1/{cloud_name}/{resource_type}/upload"
     with open(image_path, "rb") as f:
         resp = requests.post(
             url,
@@ -80,7 +84,7 @@ def upload_to_cloudinary(image_path: str) -> str:
                 "timestamp": timestamp,
                 "signature": signature,
             },
-            timeout=60,
+            timeout=timeout,
         )
     _check(resp, "upload_to_cloudinary")
     return resp.json()["secure_url"]
@@ -195,7 +199,8 @@ def publish_facebook_carousel(access_token: str, image_urls: list[str], caption:
     return resp.json()["id"]
 
 
-def _publish_container(ig_business_id: str, access_token: str, payload: dict, what: str) -> str:
+def _publish_container(ig_business_id: str, access_token: str, payload: dict, what: str,
+                       ready_timeout_s: int = 120) -> str:
     """Cria um container com o payload dado, espera processar e publica. Retorna o media id."""
     resp = requests.post(
         f"{GRAPH_API_BASE}/{ig_business_id}/media",
@@ -205,7 +210,7 @@ def _publish_container(ig_business_id: str, access_token: str, payload: dict, wh
     _check(resp, f"{what} (container)")
     container_id = resp.json()["id"]
 
-    _wait_until_ready(container_id, access_token)
+    _wait_until_ready(container_id, access_token, timeout_s=ready_timeout_s)
 
     resp = requests.post(
         f"{GRAPH_API_BASE}/{ig_business_id}/media_publish",
@@ -226,6 +231,28 @@ def publish_story(ig_business_id: str, access_token: str, image_url: str) -> str
     return _publish_container(
         ig_business_id, access_token, {"image_url": image_url, "media_type": "STORIES"}, "publish_story"
     )
+
+def publish_reel(ig_business_id: str, access_token: str, video_url: str, caption: str,
+                 share_to_feed: bool = True) -> str:
+    """Publica um Reels no Instagram. O processamento do video pode demorar. Retorna o media id."""
+    payload = {
+        "media_type": "REELS",
+        "video_url": video_url,
+        "caption": caption,
+        "share_to_feed": "true" if share_to_feed else "false",
+    }
+    return _publish_container(ig_business_id, access_token, payload, "publish_reel", ready_timeout_s=600)
+
+def publish_facebook_reel_or_video(access_token: str, video_url: str, caption: str) -> str:
+    """Publica o video na Pagina do Facebook vinculada. Retorna o ID do video."""
+    page_id = _get_page_id(access_token)
+    resp = requests.post(
+        f"{GRAPH_API_BASE}/{page_id}/videos",
+        data={"file_url": video_url, "description": caption, "access_token": access_token},
+        timeout=300,
+    )
+    _check(resp, "publish_facebook_reel_or_video")
+    return resp.json()["id"]
 
 def publish_facebook_photo(access_token: str, image_url: str, caption: str) -> str:
     """Publica uma foto com legenda na Pagina do Facebook vinculada. Retorna o ID do post."""

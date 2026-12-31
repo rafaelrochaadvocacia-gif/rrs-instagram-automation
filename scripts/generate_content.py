@@ -35,7 +35,26 @@ OWNER_DECISIONS = """DECISOES DO RAFAEL (prevalecem sobre qualquer trecho em con
 - Personagem hipotetico ("Imagine a dona Maria, 65 anos...") e permitido SEM o rotulo "Exemplo \
 ficticio"; nunca caso real e nunca desfecho vitorioso.
 - A legenda das contas com autor leva nome, titulo, numero da OAB e nome do escritorio; o titulo \
-configurado na conta esta autorizado, inclusive quando diz "Especialista"."""
+configurado na conta esta autorizado, inclusive quando diz "Especialista".
+- O fechamento "Salve e envie a quem precisa saber disso. Siga @<usuario da conta> para mais \
+informacoes como esta." (no ultimo slide e na legenda do carrossel, na ultima cena e na legenda \
+do Reels) e obrigatorio e permitido: e informativo e nao oferece servico."""
+
+
+def follow_cta(account: dict) -> str:
+    """Fechamento padrao do carrossel e do Reels (decisao do Rafael)."""
+    return ("Salve e envie a quem precisa saber disso. "
+            f"Siga @{account['ig_username']} para mais informações como esta.")
+
+
+def ensure_in_caption(caption: str, needle: str, paragraph: str) -> str:
+    """Se a legenda nao traz o trecho obrigatorio, insere o paragrafo antes das hashtags."""
+    if needle in " ".join(caption.split()):
+        return caption
+    paragraphs = caption.rstrip().split("\n\n")
+    position = len(paragraphs) - 1 if paragraphs[-1].lstrip().startswith("#") else len(paragraphs)
+    paragraphs.insert(position, paragraph)
+    return "\n\n".join(paragraphs)
 
 SYSTEM_PROMPT = """Voce atua como uma agencia completa de marketing juridico de altissimo \
 nivel, reunindo em uma so pessoa as competencias de Diretor Criativo, Estrategista de \

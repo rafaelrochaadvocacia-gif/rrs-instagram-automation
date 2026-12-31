@@ -30,10 +30,11 @@ from datetime import datetime, timezone
 import requests
 
 from blog_source import fetch_article_text, fetch_feed
-from generate_content import (OWNER_DECISIONS, SYSTEM_PROMPT, _run_claude_code, load_manual,
-                              parse_json_reply, signing_rules)
+from generate_content import (OWNER_DECISIONS, SYSTEM_PROMPT, _run_claude_code, ensure_in_caption,
+                              follow_cta, load_manual, parse_json_reply, signing_rules)
 from publish_draft import facebook_caption
-from publish_instagram import upload_to_cloudinary
+from publish_instagram import redact, upload_to_cloudinary
+from reel_script import reel_markdown, write_reel
 from render_carousel import render_carousel
 from review_carousel import NON_READ_TOOLS, format_feedback, review_carousel
 
@@ -59,8 +60,8 @@ Regra de assinatura da legenda: {signing_instruction}
 
 LEGENDA (campo "caption"), em paragrafos curtos separados por linha em branco (\\n\\n):
 (1) abertura: os primeiros 125 caracteres trazem o termo que a pessoa pesquisa e a duvida \
-principal; (2) 3 a 6 linhas resumindo o conteudo, com a base legal que consta no artigo; (3) frase \
-de salvar ou enviar a quem precisa; (4) uma frase avisando que o artigo completo esta no blog e \
+principal; (2) 3 a 6 linhas resumindo o conteudo, com a base legal que consta no artigo; (3) este \
+paragrafo, exatamente assim: "{cta}"; (4) uma frase avisando que o artigo completo esta no blog e \
 pode ser lido pelo QR Code do ultimo slide; (5) assinatura conforme a regra acima, com o numero da \
 OAB; (6) ultima linha com 3 a 5 hashtags especificas. Nao coloque link nem endereco de site na \
 legenda.
@@ -74,9 +75,9 @@ numero concreto do artigo ou a propria pergunta do cliente. Slides do meio: head
 de 1-2 frases, UMA ideia por slide, no maximo 30 a 40 palavras por slide (headline + body). \
 Numeros, prazos e artigos de lei somente os que estao no artigo. Sem medo, sem inimigo, sem \
 promessa. Pode usar narrativa com personagem ("Imagine a dona Maria, 65 anos..."), SEM rotulo \
-"exemplo ficticio", nunca caso real e nunca com desfecho vitorioso. Ultimo slide: fechamento cujo \
-CTA e salvar, enviar a quem precisa ou ler o artigo pelo QR Code (nunca "comente PALAVRA" nem \
-convite a contratar ou chamar), com body de no maximo 160 caracteres -- a parte de baixo desse slide e ocupada automaticamente \
+"exemplo ficticio", nunca caso real e nunca com desfecho vitorioso. Ultimo slide: headline curto de \
+sintese e body exatamente "{cta}" (nunca "comente PALAVRA" nem convite a contratar ou chamar) -- a \
+parte de baixo desse slide e ocupada automaticamente \
 pelo QR Code do artigo e pela assinatura, entao nao escreva no slide "escaneie o QR Code" nem \
 repita a assinatura.
 {feedback_block}
@@ -150,6 +151,7 @@ def write_carousel(account, post, article_text, model, previous=None, feedback="
         article_text=article_text,
         manual=load_manual(),
         owner_decisions=OWNER_DECISIONS,
+        cta=follow_cta(account),
     )
     content =parse_json_reply(_run_claude_code(
         SYSTEM_PROMPT, prompt, timeout=300, model=model, disallowed_tools=",".join(NON_READ_TOOLS + ["Read"]),
@@ -157,6 +159,9 @@ def write_carousel(account, post, article_text, model, previous=None, feedback="
     if not 5 <= len(content.get("slides", [])) <= 10:
         raise ValueError(f"Redator devolveu {len(content.get('slides', []))} slides (esperado 8 a 10)")
     content["slides"][0] = {"headline": post["title"], "body": ""}
+    cta = follow_cta(account)
+    content["slides"][-1]["body"] = cta
+    content["caption"] = ensure_in_caption(content["caption"], cta, cta)
     content["qr_url"] = post["link"]
     return content
 
@@ -207,6 +212,15 @@ def slides_copy_markdown(slides: list[dict]) -> str:
     return "\n\n".join(lines)
 
 
+def reel_issue_section(draft: dict) -> str:
+    if draft.get("reel"):
+        return reel_markdown(draft["reel"])
+    if draft.get("reel_error"):
+        return ("### Roteiro do Reels para aprovação\n"
+                f"Não foi possível gerar o roteiro: `{draft['reel_error']}`. Peça ao Claude na sessão.")
+    return ""
+
+
 def draft_issue_body(draft: dict, reason: str) -> str:
     images = "\n".join(f"![slide {i}]({u})" for i, u in enumerate(draft["image_urls"], 1))
     return f"""{reason}
@@ -234,6 +248,8 @@ Enquanto este rascunho estiver pendente, nenhum outro carrossel desta conta é g
 ```
 {facebook_caption(draft)}
 ```
+
+{reel_issue_section(draft)}
 
 ### Slides
 {images}
@@ -280,6 +296,14 @@ def process_post(post, account, cfg, mode) -> str:
         "review": review,
         "review_rounds": len(rounds),
     }
+    if review["aprovado"]:
+        # O Reels e um extra: se falhar, o carrossel segue normalmente.
+        try:
+            draft["reel"] = write_reel(account, post, article_text, cfg["writer_model"])
+            print(f"[{key}] roteiro do Reels: {draft['reel']['palavras']} palavras")
+        except Exception as e:
+            draft["reel_error"] = redact(e)[:500]
+            print(f"[{key}] AVISO: roteiro do Reels nao gerado: {draft['reel_error']}")
     save_json(os.path.join(PENDING_DIR, f"{key}.json"), draft)
 
     if review["aprovado"] and mode == "automatico":
@@ -289,6 +313,9 @@ def process_post(post, account, cfg, mode) -> str:
         if published.get("facebook_error"):
             open_issue(f"[{key}] Publicado no Instagram, mas falhou no Facebook",
                        f"Artigo: {post['link']}\n\nErro do Facebook:\n```\n{published['facebook_error']}\n```")
+        if draft.get("reel"):
+            open_issue(f"[{key}] Roteiro do Reels aguardando aprovação: {draft['topic']}",
+                       f"Artigo: {post['link']}\n\n{reel_markdown(draft['reel'])}")
         return "publicado"
 
     reason = ("Modo sombra: o revisor **aprovou**, mas a publicação aguarda a sua confirmação."

@@ -44,7 +44,7 @@ mercantilizacao (preco, honorarios, promocao, oferta, "gratis" como isca, urgenc
 "ultimas vagas"); superlativos autopromocionais ("o melhor", "o mais"); comparacao com outros \
 escritorios ou advogados; casos reais identificaveis, depoimentos ou resultados obtidos; \
 captacao ostensiva ou apelo emocional exagerado. Permitido: informar e educar, linguagem de \
-possibilidade ("pode ter direito"), CTA de salvar, enviar ou ler o artigo. A publicidade DEVE \
+possibilidade ("pode ter direito"), CTA de salvar, enviar, ler o artigo ou seguir o perfil para mais informacoes. A publicidade DEVE \
 trazer nome e numero de inscricao na OAB (Codigo de Etica art. 44).
 
 MANUAL DO ESCRITORIO: o pedido traz o manual de conteudo. E o padrao contra o qual voce confere o \

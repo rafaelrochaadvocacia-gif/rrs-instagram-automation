@@ -21,6 +21,7 @@ import colorsys
 import html
 import io
 import os
+import re
 
 import segno
 from playwright.sync_api import sync_playwright
@@ -138,6 +139,34 @@ def _fmt_body(text):
     return escaped.replace("\n\n", "<br><br>").replace("\n", "<br>")
 
 
+def _inline(text):
+    """Escapa o texto e converte **trecho** em negrito."""
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", html.escape(text))
+
+
+def _fmt_rich_body(body, strong_color, check_bg):
+    """Corpo do slide: cada linha nao vazia vira um paragrafo ("\n" ou "\n\n"), linhas
+    iniciadas por "✔ " viram itens de checklist e **trecho** sai em negrito. O check e desenhado
+    em SVG porque a Poppins nao tem o caractere."""
+    blocks = []
+    for line in (l.strip() for l in body.split("\n")):
+        if not line:
+            continue
+        if line.startswith("✔"):
+            blocks.append(
+                '<div class="check" style="display:flex;gap:0.6em;align-items:flex-start;">'
+                f'<svg viewBox="0 0 20 20" style="width:1.25em;height:1.25em;flex-shrink:0;margin-top:0.14em;">'
+                f'<circle cx="10" cy="10" r="10" fill="{check_bg}"/>'
+                '<path d="M5.5 10.4l3 3 6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2.4" '
+                'stroke-linecap="round" stroke-linejoin="round"/></svg>'
+                f'<span>{_inline(line[1:].strip())}</span></div>'
+            )
+        else:
+            blocks.append(f"<p>{_inline(line)}</p>")
+    html_blocks = "".join(blocks)
+    return html_blocks.replace("<strong>", f'<strong style="font-weight:700;color:{strong_color};">')
+
+
 def _progress_and_arrow(index, total, is_light, ig_username, show_arrow):
     track_color = "rgba(0,0,0,0.08)" if is_light else "rgba(255,255,255,0.14)"
     fill_color = "#1A1918" if is_light else "#FFFFFF"
@@ -190,7 +219,7 @@ def _tag_pill(text, color):
 
 
 def _divider(color):
-    return f"""<div style="width:56px;height:3px;background:{color};margin:18px 0 22px;border-radius:2px;"></div>"""
+    return f"""<div id="divider" style="flex-shrink:0;width:56px;height:3px;background:{color};margin:18px 0 22px;border-radius:2px;"></div>"""
 
 
 def _signature_block(account, is_light, bottom_px):
@@ -201,7 +230,7 @@ def _signature_block(account, is_light, bottom_px):
     meta_color = DARK_TEXT_SOFT if is_light else WHITE_MUTED
     divider_color = "rgba(0,0,0,0.12)" if is_light else "rgba(255,255,255,0.18)"
     return f"""
-    <div style="position:absolute;left:34px;right:34px;bottom:{bottom_px}px;padding-top:14px;border-top:1px solid {divider_color};z-index:2;">
+    <div id="signature" style="position:absolute;left:34px;right:34px;bottom:{bottom_px}px;padding-top:14px;border-top:1px solid {divider_color};z-index:2;">
       <div style="font-family:'Poppins';font-weight:600;font-size:15px;color:{name_color};margin-bottom:3px;">{html.escape(account['author_name'])}</div>
       <div style="font-family:'Poppins';font-weight:400;font-size:12px;color:{meta_color};line-height:1.35;">{html.escape(account['author_title'])}</div>
       <div style="font-family:'Poppins';font-weight:400;font-size:12px;color:{meta_color};line-height:1.35;">{html.escape(account['author_oab'])}</div>
@@ -227,7 +256,7 @@ def _qr_block(account, qr_url, is_light, bottom_px):
           <div style="font-family:'Poppins';font-weight:400;font-size:11px;color:{meta_color};line-height:1.35;">Escritório Rafael Rocha e Santos Advocacia</div>
         </div>"""
     return f"""
-    <div style="position:absolute;left:34px;right:34px;bottom:{bottom_px}px;padding-top:14px;border-top:1px solid {divider_color};display:flex;align-items:flex-end;gap:16px;z-index:2;">
+    <div id="signature" style="position:absolute;left:34px;right:34px;bottom:{bottom_px}px;padding-top:14px;border-top:1px solid {divider_color};display:flex;align-items:flex-end;gap:16px;z-index:2;">
       <div style="flex:1;min-width:0;">
         <div style="font-family:'Poppins';font-weight:700;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:{name_color};">Leia o artigo completo</div>
         <div style="font-family:'Poppins';font-weight:400;font-size:11px;line-height:1.4;color:{meta_color};margin-top:3px;">Aponte a câmera para o QR Code</div>
@@ -248,6 +277,38 @@ QR_SIGNATURE_RESERVE = 188 # idem, quando o bloco do QR inclui a assinatura do a
 
 
 DRAFTS_PUBLISHED_DIR = os.path.join(os.path.dirname(__file__), "..", "drafts", "published")
+
+
+BODY_SIZE = 14.5  # tamanho padrao do corpo (em px do layout de 420 de largura)
+BODY_MIN_SIZE = 9  # ~23 px na imagem de 1080: menor que isso fica ilegivel
+
+# Encolhe corpo e, se ainda preciso, divisor e headline ate tudo caber acima da assinatura/rodape.
+FIT_SCRIPT = """([bodySize, minSize]) => {
+  const box = document.getElementById('content');
+  const sig = document.getElementById('signature');
+  const body = document.getElementById('body');
+  const head = document.getElementById('headline');
+  const divider = document.getElementById('divider');
+  if (sig) box.style.bottom = (box.parentElement.clientHeight - sig.offsetTop) + 'px';
+  const fits = () => {
+    const style = getComputedStyle(box);
+    const items = [...box.children];
+    const last = items[items.length - 1];
+    const used = last.offsetTop + last.offsetHeight - items[0].offsetTop;
+    const room = box.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    return used <= room && head.scrollWidth <= head.clientWidth + 1;
+  };
+  let size = bodySize;
+  while (!fits() && body && size > 11) body.style.fontSize = (size -= 0.25) + 'px';
+  if (!fits()) {
+    box.style.paddingTop = '34px';
+    if (divider) divider.style.margin = '10px 0 12px';
+  }
+  let headSize = parseFloat(head.style.fontSize);
+  while (!fits() && headSize > 19) head.style.fontSize = (headSize -= 0.5) + 'px';
+  while (!fits() && body && size > minSize) body.style.fontSize = (size -= 0.25) + 'px';
+  return fits();
+}"""
 
 
 def _cover_is_dark(account_key):
@@ -347,6 +408,9 @@ def _slide_html(index, total, headline, body, account, palette, fonts, cover_is_
     # Fechamento usa um headline um pouco menor (mesma proporcao da versao
     # anterior em PIL) para sobrar mais espaco vertical para corpo + assinatura.
     headline_size = "24px" if is_last else "29px"
+    # Titulos longos em CAIXA ALTA ocupam bem mais largura.
+    if not is_first and not is_last and headline.isupper() and len(headline) > 24:
+        headline_size = "24px" if len(headline) <= 40 else "22px"
     line_height = "1.16"
     subline_html = ""
     if is_first:
@@ -359,7 +423,9 @@ def _slide_html(index, total, headline, body, account, palette, fonts, cover_is_
     if body:
         if not is_first:
             divider_html = _divider(palette["primary"] if is_light else palette["light"])
-        body_html = f"""<p style="font-family:'Poppins';font-weight:400;font-size:14.5px;line-height:1.55;color:{body_color};margin-top:{'10px' if is_first else '0'};">{_fmt_body(body)}</p>"""
+        strong_color = palette["dark"] if is_light else WHITE
+        rich = _fmt_rich_body(body, strong_color, palette["primary"] if is_light else palette["light"])
+        body_html = f"""<div id="body" style="font-family:'Poppins';font-weight:400;font-size:{BODY_SIZE}px;line-height:1.5;color:{body_color};margin-top:{'10px' if is_first else '0'};display:flex;flex-direction:column;gap:0.6em;flex-shrink:0;">{rich}</div>"""
 
     # A area de headline/corpo fica em uma caixa de posicao absoluta, com uma
     # margem inferior reservada para o rodape (e, no fechamento, tambem para a
@@ -394,10 +460,10 @@ def _slide_html(index, total, headline, body, account, palette, fonts, cover_is_
   <div style="position:relative;width:{VIEW_W}px;height:{VIEW_H}px;background:{bg};overflow:hidden;font-family:'Poppins',sans-serif;">
     {accent_bar}
     {watermark_html}
-    <div style="position:absolute;top:0;left:0;right:0;bottom:{bottom_reserve}px;padding:{top_pad}px 34px 12px;overflow:hidden;display:flex;flex-direction:column;justify-content:{justify};z-index:2;">
+    <div id="content" style="position:absolute;top:0;left:0;right:0;bottom:{bottom_reserve}px;padding:{top_pad}px 34px 12px;overflow:hidden;display:flex;flex-direction:column;justify-content:{justify};z-index:2;">
       {tag_html}
       {logo_html}
-      <h1 style="font-family:'Poppins';font-weight:700;font-size:{headline_size};letter-spacing:-0.3px;line-height:{line_height};color:{heading_color};{wrap}">{_fmt_body(headline)}</h1>
+      <h1 id="headline" style="flex-shrink:0;font-family:'Poppins';font-weight:700;font-size:{headline_size};letter-spacing:-0.3px;line-height:{line_height};color:{heading_color};{wrap}">{_fmt_body(headline)}</h1>
       {subline_html}
       {divider_html}
       {body_html}
@@ -436,6 +502,9 @@ def render_carousel(content, account, output_dir, only_cover=False):
                 cover_is_dark=cover_is_dark, qr_url=content.get("qr_url"), sub=slide.get("sub"),
             )
             page.set_content(slide_html, wait_until="load")
+            page.evaluate("document.fonts.ready")
+            if not page.evaluate(FIT_SCRIPT, [BODY_SIZE, BODY_MIN_SIZE]):
+                print(f"AVISO: texto do slide {i + 1} nao coube nem no tamanho minimo")
             page.wait_for_timeout(150)
             filename = "slide_" + str(i + 1).zfill(2) + ".png"
             path = os.path.join(output_dir, filename)

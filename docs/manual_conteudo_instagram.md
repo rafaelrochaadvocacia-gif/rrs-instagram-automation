@@ -14,10 +14,12 @@ Versão 1.1, 31/12/2026. Status: **aprovado pelo Rafael (decisões da seção 7 
 
 | Conta | Tema |
 |---|---|
-| @rrsadvocaciaprevidenciaria | INSS, aposentadoria, BPC/LOAS, auxílio-acidente |
+| @rrsadvocaciaprevidenciaria | INSS, aposentadoria, BPC/LOAS, auxílio-acidente, revisão de benefícios e de aposentadorias |
 | @rrsadvocacia.isenta | Isenção de IR por doença grave |
-| @rrsadvocaciatributaria | Empresas: reforma tributária, execução fiscal, equiparação hospitalar, PGFN |
+| @rrsadvocaciatributaria | Empresas: reforma tributária, execução fiscal, equiparação hospitalar, regularização de débitos fiscais (dívidas tributárias, parcelamento e transação com a PGFN) |
 | Conta de família (futura) | Divórcio, partilha, pensão alimentícia |
+
+Os temas acima são exemplos das áreas de atuação, não uma lista fechada: cada carrossel e cada Reels nasce do artigo do blog publicado, e a categoria do artigo define a conta.
 
 ---
 

@@ -30,6 +30,12 @@ import subprocess
 
 MANUAL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs",
                            "manual_conteudo_instagram.md")
+PROMPT_MESTRE_PATH = os.path.join(os.path.dirname(MANUAL_PATH), "prompt_mestre_conteudo_juridico.md")
+
+PROMPT_MESTRE_PRECEDENCE = """PRECEDENCIA: Prompt Mestre = base; Manual do Instagram v1.4 + \
+Padrão-ouro + decisões do escritório prevalecem em caso de conflito. Também prevalecem as regras \
+deste pedido: o artigo é a única fonte (nao pesquise; se faltar informacao, nao presuma nem \
+pergunte, apenas omita) e a resposta segue somente o formato JSON pedido (nao o item 2.14)."""
 
 # Decisoes do Rafael que prevalecem sobre trechos do manual ou dos prompts que digam o contrario.
 OWNER_DECISIONS = """DECISOES DO RAFAEL (prevalecem sobre qualquer trecho em contrario):
@@ -384,7 +390,7 @@ def _run_claude_code(
     """
     cmd = [
         "claude",
-        "-p", user_prompt,
+        "-p",  # o pedido vai por stdin: como argumento, estouraria o limite de ~128 KB do Linux
         "--append-system-prompt", system_prompt,
         "--output-format", "json",
         "--model", model,
@@ -395,8 +401,10 @@ def _run_claude_code(
         cmd += ["--disallowedTools", disallowed_tools]
     result = subprocess.run(
         cmd,
+        input=user_prompt,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=timeout,
         env=os.environ,
     )
@@ -546,6 +554,25 @@ def load_manual() -> str:
     if not manual:
         raise RuntimeError(f"Manual de conteudo vazio: {MANUAL_PATH}")
     return manual
+
+
+def _section(text: str, number: int) -> str:
+    """Secao "# N." de um documento markdown, ate o proximo titulo de nivel 1."""
+    match = re.search(rf"^# {number}\..*?(?=^# |\Z)", text, flags=re.M | re.S)
+    if not match:
+        raise RuntimeError(f"Secao {number} nao encontrada em {PROMPT_MESTRE_PATH}")
+    return re.sub(r"\n-{10,}\s*$", "", match.group(0).strip()).strip()
+
+
+def load_prompt_mestre(checklist: bool = False) -> str:
+    """Camada base de todo conteudo juridico: secao 2 do Prompt Mestre (e, para o revisor, o
+    checklist da secao 6), precedida da regra de precedencia. Sem o arquivo nada e gerado."""
+    with open(PROMPT_MESTRE_PATH, encoding="utf-8-sig") as f:
+        text = f.read()
+    parts = [PROMPT_MESTRE_PRECEDENCE, _section(text, 2)]
+    if checklist:
+        parts.append(_section(text, 6))
+    return "\n\n".join(parts)
 
 
 def signing_rules(account: dict) -> tuple[str, str]:

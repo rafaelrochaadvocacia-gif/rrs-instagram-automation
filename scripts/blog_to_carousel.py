@@ -36,7 +36,8 @@ import requests
 from blog_source import fetch_article_text, fetch_feed, fetch_post, normalize_url
 from generate_content import (CAPTION_SAVE_SHARE_CTA, OWNER_DECISIONS, SAVE_SHARE_CTA, SYSTEM_PROMPT,
                               _run_claude_code, caption_follow_cta, caption_signature, ensure_in_caption,
-                              expand_ir, follow_cta, load_manual, parse_json_reply, signing_rules)
+                              expand_ir, follow_cta, load_manual, load_prompt_mestre, parse_json_reply,
+                              signing_rules)
 from publish_draft import facebook_caption
 from publish_instagram import redact, upload_to_cloudinary
 from reel_script import reel_markdown, write_reel
@@ -72,6 +73,16 @@ artigo inteiro, ele conta uma historia.
 {author_line}
 Regra de assinatura da legenda: {signing_instruction}
 
+DIAGNOSTICO (campo "diagnostico", Prompt Mestre 2.3): ANTES da copy, preencha em uma frase curta \
+cada item, so com base no artigo: "publico", "duvida_central", "equivoco_comum", \
+"informacao_surpreendente", "consequencia_pratica" e "acao". A capa, os slides e a legenda devem \
+responder a esse diagnostico. Ele e interno (nao e publicado).
+
+PRECISAO JURIDICA (Prompt Mestre 2.10): nao invente leis nem julgados; diferencie regra geral, \
+excecao e entendimento dos tribunais; nunca garanta resultado. A legenda complementa o carrossel \
+(acrescenta condicao, cuidado ou contexto do artigo), sem so repetir os slides, mantendo a \
+estrutura do padrao-ouro abaixo.
+
 CAPA (campo "cover_options"): 3 opcoes, TODAS sobre o TEMA PRINCIPAL do artigo (nunca sobre um \
 tema secundario dele). A melhor capa e a pergunta clara que o publico realmente pesquisa -- pode \
 ficar proxima do titulo do artigo. Cada opcao usa um angulo diferente ("pergunta do publico", \
@@ -80,7 +91,8 @@ linha principal de ate 10 palavras (ex.: "Previdência privada entra na partilha
 "sub", linha de apoio que mostra o que esta em jogo (ex.: "O tipo de plano pode mudar o resultado \
 da partilha."). Sem sensacionalismo, promessa, medo ou inimigo.
 
-SLIDES -- a historia (manual 3.3), na ordem:
+SLIDES -- de 8 a 10, conforme o conteudo pedir (nao estique so para chegar a 10); a historia \
+(manual 3.3), na ordem:
 1. capa: devolva {{"headline": "", "sub": "", "body": ""}} (e montada automaticamente com a opcao \
 escolhida pelo revisor; o slide 2 deve funcionar com qualquer uma das 3);
 2. exemplo: headline do tipo "Vamos a um exemplo?"; personagem hipotetico nomeado numa situacao \
@@ -91,15 +103,15 @@ concreta tirada do artigo, em 2-3 paragrafos, terminando com a DUVIDA dele em ne
 quebra de expectativa ("A regra e diferente"); a surpresa ("E atenção:");
 8. o erro que pode passar despercebido ("Imagine negociar sem considerar..."), a consequencia e \
 o que fazer;
-9. checklist "Antes de ..., confira:" com 4 a 6 itens "✔ " e uma frase final em negrito;
-10. encerramento: headline com afirmacao de sintese (pode ter "!"); body com 1 paragrafo de \
+9. (penultimo slide) checklist "Antes de ..., confira:" com 4 a 6 itens "✔ " e uma frase final em negrito;
+10. (ultimo slide) encerramento: headline com afirmacao de sintese (pode ter "!"); body com 1 paragrafo de \
 sintese, a pergunta empatica em negrito ligada a situacao do publico + uma frase informativa \
 ("**Está passando por um divórcio?** Não deixe de verificar..."), depois "{save_share}" e \
 "{cta}" em paragrafos proprios. NAO escreva assinatura, OAB, "QR Code" nem "leia o artigo" nesse \
 slide: o rodape com QR Code e assinatura e automatico.
 Com menos revelacoes no artigo, junte etapas (minimo 8 slides), mas mantenha a ordem.
 
-CADA SLIDE DO MEIO (2 a 9):
+CADA SLIDE DO MEIO (do 2 ao penultimo):
 - "headline": um passo da historia, nao um rotulo seco: pergunta que o leitor faria ("Mas por \
 que esses planos podem ser divididos?", "E o FGTS? Tem outro detalhe importante"), revelacao \
 ("Fundo de pensão: a regra é diferente") ou alerta ("Um erro pode passar despercebido na \
@@ -140,12 +152,17 @@ chamar no direct. Escreva "Imposto de Renda" por extenso, nunca "IR".
 {feedback_block}
 Nao use ferramentas: responda diretamente, numa unica mensagem, apenas com o JSON.
 Formato de resposta (JSON estrito, sem markdown em volta):
-{{"topic": "tema em poucas palavras", "cover_options": [{{"formula": "...", "main": "...", "sub": "..."}}], \
+{{"diagnostico": {{"publico": "...", "duvida_central": "...", "equivoco_comum": "...", \
+"informacao_surpreendente": "...", "consequencia_pratica": "...", "acao": "..."}}, \
+"topic": "tema em poucas palavras", "cover_options":[{{"formula": "...", "main": "...", "sub": "..."}}], \
 "slides": [{{"headline": "...", "body": "..."}}], "caption": "..."}}
 "cover_options" tem exatamente 3 itens.
 
 ARTIGO -- "{article_title}":
 {article_text}
+
+PROMPT MESTRE (CAMADA BASE)
+{prompt_mestre}
 
 MANUAL DE CONTEUDO DO ESCRITORIO (siga como regra; a secao 9 e o padrao-ouro)
 Ele prevalece sobre as estrategias de copywriting do system prompt. Os exemplos do manual, \
@@ -236,6 +253,7 @@ def write_carousel(account, post, article_text, model, previous=None, feedback="
         article_title=post["title"],
         article_text=article_text,
         manual=load_manual(),
+        prompt_mestre=load_prompt_mestre(),
         owner_decisions=OWNER_DECISIONS,
         cta=follow_cta(account),
         save_share=SAVE_SHARE_CTA,
@@ -253,6 +271,10 @@ def write_carousel(account, post, article_text, model, previous=None, feedback="
     if len(options) != 3 or not all(o["main"] and o["sub"] for o in options):
         raise ValueError("Redator nao devolveu 3 opcoes de capa com linha principal e linha de apoio")
     content["cover_options"] = options
+    diagnosis = content.get("diagnostico")
+    content["diagnostico"] = {
+        k: expand_ir(" ".join(str(v).split())) for k, v in diagnosis.items() if v
+    } if isinstance(diagnosis, dict) else {}
     content["topic"] = expand_ir(content.get("topic") or post["title"])
     for slide in content["slides"]:
         for k in ("headline", "body"):
@@ -317,6 +339,14 @@ def cover_options_markdown(draft: dict) -> str:
     return "\n".join(lines)
 
 
+def diagnosis_markdown(diagnosis: dict) -> str:
+    """Diagnostico estrategico do redator, recolhido na issue (vazio em rascunhos antigos)."""
+    if not diagnosis:
+        return ""
+    items = "\n".join(f"- **{k.replace('_', ' ')}:** {v}" for k, v in diagnosis.items())
+    return f"<details><summary>Diagnóstico estratégico</summary>\n\n{items}\n\n</details>"
+
+
 def slides_copy_markdown(slides: list[dict], first: int = 1) -> str:
     """Copy dos slides para a issue, preservando paragrafos, checklist e negrito."""
     blocks = []
@@ -354,6 +384,8 @@ def draft_issue_body(draft: dict, reason: str) -> str:
 Enquanto este rascunho estiver pendente, nenhum outro carrossel desta conta é gerado.
 
 ### Copy para aprovação
+{diagnosis_markdown(draft.get('diagnostico'))}
+
 {cover_options_markdown(draft)}
 
 {slides_copy_markdown(draft['slides'], first=2)}
@@ -414,6 +446,7 @@ def process_post(post, account, cfg, mode) -> str:
         "page_name": account["page_name"],
         "ig_username": account["ig_username"],
         "topic": content.get("topic", post["title"]),
+        "diagnostico": content.get("diagnostico", {}),
         "slides": content["slides"],
         "cover_options": content["cover_options"],
         "cover_best": review["cover_best"],
@@ -430,7 +463,7 @@ def process_post(post, account, cfg, mode) -> str:
     if review["aprovado"]:
         # O Reels e um extra: se falhar, o carrossel segue normalmente.
         try:
-            draft["reel"] = write_reel(account, post, article_text, cfg["writer_model"])
+            draft["reel"] = write_reel(account, post, article_text, cfg["writer_model"], carousel=content)
             print(f"[{key}] roteiro do Reels: {draft['reel']['palavras']} palavras")
         except Exception as e:
             draft["reel_error"] = redact(e)[:500]

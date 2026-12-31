@@ -1,7 +1,9 @@
 # Manual de Conteúdo para Instagram: Carrosséis e Reels sem rosto
 
 **Rafael Rocha e Santos Advocacia (Juiz de Fora-MG)**
-Versão 1.4, 31/12/2026. Status: **aprovado pelo Rafael (decisões da seção 7 registradas)**.
+Versão 1.5, 31/12/2026. Status: **aprovado pelo Rafael (decisões da seção 7 registradas)**.
+
+**Novidade da 1.5:** o Prompt Mestre do escritório (`docs/prompt_mestre_conteudo_juridico.md`) passa a ser a camada base de todo conteúdo jurídico. **Prompt Mestre = base; Manual do Instagram v1.4 + Padrão-ouro + decisões do escritório prevalecem em caso de conflito** (seção 7, itens i a m). As regras da 1.4 continuam valendo.
 
 **Novidade da 1.4:** o Rafael reescreveu a primeira copy gerada (carrossel, legenda e Reels sobre previdência privada na partilha) e definiu que **toda copy futura precisa chegar, no mínimo, a esse nível**. A versão dele está na seção 9 (**Padrão-ouro**) e é o modelo a imitar em estrutura, tom, densidade e ritmo. Onde uma regra antiga contradizia o padrão-ouro (slides de 30 a 40 palavras, "a capa não pode ser o título", título do artigo na primeira linha da legenda, frase do QR code na legenda, artigos de lei nos slides, Reels de 25 a 40 s), ela foi substituída.
 
@@ -512,6 +514,21 @@ O TED/OAB-SP (26/06/2025) vedou caso concreto, mesmo anonimizado.
 
 **h) Padrão-ouro de copy (31/12/2026)**
 **Decisão:** a copy reescrita pelo Rafael (seção 9) é o nível mínimo para todo carrossel, legenda e Reels: história com personagem, slides explicados com síntese em negrito, linguagem simples sem número de lei nos slides, capa com a pergunta real do público (3 opções, todas sobre o tema principal), legenda na estrutura de 3.7 com assinatura em 3 linhas, Reels de 45 a 50 s com função por cena. O revisor reprova copy abaixo desse nível.
+
+**i) Prompt Mestre como base (v1.5)**
+**Decisão:** o Prompt Mestre (seção 2; o revisor usa também o checklist da seção 6) é a camada base. **Prompt Mestre = base; Manual do Instagram v1.4 + Padrão-ouro + decisões do escritório prevalecem em caso de conflito.** Dele se adotam: diagnóstico estratégico antes da copy (campo "diagnostico" no rascunho: público, dúvida central, equívoco comum, informação surpreendente, consequência prática, ação); carrossel e Reels complementares (o Reels apresenta a ideia central, o carrossel aprofunda); Reels escrito para o ouvido, sem repetir na tela exatamente o narrado; legenda que complementa, na estrutura de 3.7; precisão jurídica (sem leis ou julgados inventados, distinguir regra geral, exceção e entendimento, nunca garantir resultado); avaliação pelos 12 critérios e pela nota de 0 a 10, sem nota por cortesia.
+
+**j) Personagem hipotético (conflito com 2.5 do Prompt Mestre)**
+**Decisão:** "Imagine a Paula…" já é evidentemente hipotético; não usar o rótulo "exemplo fictício".
+
+**k) Tamanho do texto (conflito com 2.7)**
+**Decisão:** vale o padrão-ouro (40 a 70 palavras por slide, 2 a 4 parágrafos curtos e frase-síntese em negrito), não "textos curtos, evitar blocos".
+
+**l) Chamada para ação (conflito com 2.9)**
+**Decisão:** vale o fechamento do padrão-ouro (salvar e compartilhar + seguir), não um único CTA.
+
+**m) Quantidade de slides**
+**Decisão:** de 8 a 10, definida pelo conteúdo. Depois de gerado o rascunho, a edição manual mantém a mesma quantidade de slides.
 
 ---
 

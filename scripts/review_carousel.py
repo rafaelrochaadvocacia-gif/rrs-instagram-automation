@@ -8,8 +8,8 @@ classificado como "bloqueante" -- a regra e aplicada aqui no codigo, nao so no p
 """
 import json
 
-from generate_content import (OWNER_DECISIONS, _run_claude_code, load_manual, parse_json_reply,
-                              signing_rules)
+from generate_content import (OWNER_DECISIONS, _run_claude_code, load_manual, load_prompt_mestre,
+                              parse_json_reply, signing_rules)
 
 NON_READ_TOOLS = ["Bash", "Edit", "Write", "MultiEdit", "NotebookEdit", "Glob", "Grep",
                   "WebFetch", "WebSearch", "Task", "TodoWrite"]
@@ -35,7 +35,7 @@ slide; legenda com link ou endereco de site (o artigo e indicado so pelo QR Code
 e o nivel minimo):
   * slide do meio telegrafico: frase solta, so rotulo, ou corpo sem explicar o que/por que/o que \
 muda (o padrao e 2 a 4 paragrafos curtos, cerca de 40 a 70 palavras, em linguagem simples);
-  * slide do meio (2 a 9) sem nenhuma frase-sintese em negrito (**...**);
+  * slide do meio (do 2 ao penultimo) sem nenhuma frase-sintese em negrito (**...**);
   * numero de artigo de lei, inciso, REsp, sumula ou lei citado em slide (deve ser "O STJ \
 entende que...", "a legislacao preve...");
   * carrossel sem a historia do manual 3.3 (personagem com a duvida em negrito no slide 2, \
@@ -49,6 +49,13 @@ sem salvar/compartilhar e "Siga @...", sem assinatura em 3 linhas com OAB; ou co
 <titulo>" ou frase sobre QR Code/artigo no blog.
 - "ajuste": melhoraria a publicacao, mas nao impede (gancho mais forte, conector melhor, \
 hashtag melhor).
+
+NOTA E CRITERIOS (Prompt Mestre, no pedido): avalie pelos 12 criterios do item 2.12 e de "nota" \
+pela escala de 0 a 10 do item 2.13 -- nao de nota alta por cortesia; o "resumo" aponta o principal \
+fator da nota e os criterios fracos viram itens em "problemas". Use tambem o checklist da secao 6 \
+(a conferencia de fontes e feita contra o artigo-fonte). Criterio fraco ou item do checklist e \
+"ajuste", salvo se cair em um dos casos "bloqueante" acima. Onde o Prompt Mestre pedir textos \
+curtos, um unico CTA ou rotulo de exemplo ficticio, valem o padrao-ouro e as decisoes do escritorio.
 
 CAPA: a melhor capa e a pergunta clara que o publico realmente pesquisa; ela PODE ficar proxima \
 do titulo do artigo (isso nao e problema). O redator manda 3 opcoes ("cover_options"), cada uma \
@@ -118,6 +125,9 @@ CARROSSEL (texto dos slides e legenda):
 ARTIGO-FONTE -- "{article_title}":
 {article_text}
 
+PROMPT MESTRE (CAMADA BASE, com o checklist de revisao)
+{prompt_mestre}
+
 MANUAL DE CONTEUDO DO ESCRITORIO (padrao de revisao; os exemplos dele nao sao fonte de fatos)
 {manual}
 
@@ -141,6 +151,7 @@ def review_carousel(account: dict, post: dict, article_text: str, content: dict,
         article_title=post["title"],
         article_text=article_text,
         manual=load_manual(),
+        prompt_mestre=load_prompt_mestre(checklist=True),
         owner_decisions=OWNER_DECISIONS,
     )
     raw = _run_claude_code(

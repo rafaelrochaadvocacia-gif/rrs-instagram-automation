@@ -9,7 +9,7 @@ import math
 
 from generate_content import (CAPTION_SAVE_SHARE_CTA, OWNER_DECISIONS, _run_claude_code,
                               caption_follow_cta, caption_signature, ensure_in_caption, expand_ir,
-                              load_manual, parse_json_reply, signing_rules)
+                              load_manual, load_prompt_mestre, parse_json_reply, signing_rules)
 from review_carousel import NON_READ_TOOLS
 
 WORDS_PER_SECOND = 2.3
@@ -133,6 +133,13 @@ NAO PODE: "procure um advogado", "contrate", "comente", voz que se apresente com
 cliente. Pode usar personagem hipotetico, sem rotulo "ficticio", nunca caso real e nunca com \
 desfecho vitorioso.
 
+ESCREVA PARA O OUVIDO (Prompt Mestre 2.8): frases curtas, palavras faceis de pronunciar; "destaque" \
+e textos na tela reforcam a narracao, sem repetir a frase falada.
+COMPLEMENTAR AO CARROSSEL (Prompt Mestre 4.4): o Reels apresenta a ideia central de forma rapida; o \
+carrossel aprofunda. Nao copie os textos dele.
+{carousel_block}PRECISAO (2.10): nao invente leis nem julgados; diferencie regra geral, excecao e \
+entendimento; nunca garanta resultado. A legenda complementa (2.9), sem so repetir a narracao.
+
 {visual_rules}
 
 "final.narracao": assinatura curta e breve do escritorio (ex.: "Rafael Rocha e Santos \
@@ -153,6 +160,9 @@ Nao use ferramentas: responda numa unica mensagem, apenas com o JSON:
 
 ARTIGO -- "{article_title}":
 {article_text}
+
+PROMPT MESTRE (CAMADA BASE)
+{prompt_mestre}
 
 MANUAL DE CONTEUDO DO ESCRITORIO (siga como regra, em especial a secao 4 e o padrao-ouro da \
 secao 9; os exemplos nao sao fonte de fatos)
@@ -332,7 +342,16 @@ def validate_reel(reel: dict) -> list[str]:
     return problems
 
 
-def write_reel(account: dict, post: dict, article_text: str, model: str) -> dict:
+def _carousel_block(carousel: dict | None) -> str:
+    """Titulos do carrossel do mesmo artigo, para o Reels complementar em vez de copiar."""
+    if not carousel:
+        return ""
+    titles = " | ".join(s["headline"] for s in carousel["slides"][1:] if s.get("headline"))
+    return f"Titulos do carrossel (referencia do que ele ja aprofunda): {titles}\n"
+
+
+def write_reel(account: dict, post: dict, article_text: str, model: str,
+               carousel: dict | None = None) -> dict:
     """Gera o roteiro; se violar os limites, pede uma reescrita e, persistindo, levanta ValueError."""
     author_line, signing_instruction = signing_rules(account)
     feedback_block = ""
@@ -347,7 +366,8 @@ def write_reel(account: dict, post: dict, article_text: str, model: str) -> dict
             caption_cta=caption_follow_cta(account), lema=LEMA, feedback_block=feedback_block,
             visual_rules=VISUAL_RULES,
             article_title=post["title"], article_text=article_text, manual=load_manual(),
-            owner_decisions=OWNER_DECISIONS,
+            owner_decisions=OWNER_DECISIONS, prompt_mestre=load_prompt_mestre(),
+            carousel_block=_carousel_block(carousel),
         )
         reel = _normalize(parse_json_reply(_run_claude_code(
             REEL_SYSTEM_PROMPT, prompt, timeout=300, model=model,

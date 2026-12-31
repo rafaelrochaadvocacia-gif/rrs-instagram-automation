@@ -65,7 +65,10 @@ ultimo slide; (7) ultima linha com 10 a 15 hashtags em portugues (amplas, nichad
 locais de Juiz de Fora/MG). Nao coloque link nem endereco de site na legenda. Nunca inclua numero \
 de registro na OAB na legenda.
 
-SLIDES: slide 1 e a capa (headline forte e especifico, ate 8 palavras, body vazio). Slides do \
+SLIDES: slide 1 e a capa e e fixo: o titulo do artigo, exatamente como escrito abaixo, com body \
+vazio. Titulo da capa: "{article_title}". Devolva o slide 1 no JSON mesmo assim (o conteudo dele \
+sera substituido pelo titulo). Do slide 2 em diante, continue naturalmente a partir desse titulo, \
+respondendo a pergunta ou expectativa que ele abre, sem repetir o titulo. Slides do \
 meio: headline curto + body de 1-2 frases (ate 220 caracteres), UMA ideia concreta por slide. \
 Ultimo slide: fechamento que prioriza salvar/compartilhar/comentar antes do convite a contato, \
 com body de no maximo 160 caracteres -- a parte de baixo desse slide e ocupada automaticamente \
@@ -139,6 +142,7 @@ def write_carousel(account, post, article_text, model, previous=None, feedback="
     ))
     if not 5 <= len(content.get("slides", [])) <= 10:
         raise ValueError(f"Redator devolveu {len(content.get('slides', []))} slides (esperado 8 a 10)")
+    content["slides"][0] = {"headline": post["title"], "body": ""}
     content["qr_url"] = post["link"]
     return content
 
@@ -181,6 +185,14 @@ def review_markdown(review: dict) -> str:
     return "\n".join(lines)
 
 
+def slides_copy_markdown(slides: list[dict]) -> str:
+    lines = []
+    for i, slide in enumerate(slides, 1):
+        headline, body = (" ".join((slide.get(k) or "").split()) for k in ("headline", "body"))
+        lines.append(f"**Slide {i}:** {headline}" + (f" — {body}" if body else ""))
+    return "\n\n".join(lines)
+
+
 def draft_issue_body(draft: dict, reason: str) -> str:
     images = "\n".join(f"![slide {i}]({u})" for i, u in enumerate(draft["image_urls"], 1))
     return f"""{reason}
@@ -191,10 +203,13 @@ def draft_issue_body(draft: dict, reason: str) -> str:
 {review_markdown(draft['review'])}
 
 ### Como decidir
-- **Publicar:** aba *Actions* → **Publicar rascunho aprovado no Instagram** → *Run workflow* → conta `{draft['account_key']}`.
+- **Aprovar ou pedir ajustes:** responda na sessão do Claude. O Claude faz as edições pelo workflow **Aplicar edição manual no rascunho** e depois publica.
 - **Descartar:** aba *Actions* → **Descartar rascunho pendente** → *Run workflow* → conta `{draft['account_key']}`.
 
 Enquanto este rascunho estiver pendente, nenhum outro carrossel desta conta é gerado.
+
+### Copy para aprovação
+{slides_copy_markdown(draft['slides'])}
 
 ### Legenda do Instagram
 ```

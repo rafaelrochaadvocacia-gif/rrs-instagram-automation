@@ -264,6 +264,18 @@ def _cover_is_dark(account_key):
     return count % 2 == 1
 
 
+def _cover_type(headline):
+    """Tamanho da fonte e entrelinha do headline da capa, conforme o comprimento."""
+    length = len(headline)
+    if length <= 45:
+        return "29px", "1.16"
+    if length <= 70:
+        return "27px", "1.16"
+    if length <= 95:
+        return "25px", "1.15"
+    return "23px", "1.14"
+
+
 def _slide_html(index, total, headline, body, account, palette, fonts, cover_is_dark=False, qr_url=None):
     is_first = index == 0
     is_last = index == total - 1
@@ -312,6 +324,12 @@ def _slide_html(index, total, headline, body, account, palette, fonts, cover_is_
     # Fechamento usa um headline um pouco menor (mesma proporcao da versao
     # anterior em PIL) para sobrar mais espaco vertical para corpo + assinatura.
     headline_size = "24px" if is_last else "29px"
+    line_height = "1.16"
+    if is_first:
+        # A capa leva o titulo do artigo na integra (60-120 caracteres).
+        headline_size, line_height = _cover_type(headline)
+
+    wrap = "text-wrap:balance;" if is_first else ""
 
     body_html = ""
     divider_html = ""
@@ -356,7 +374,7 @@ def _slide_html(index, total, headline, body, account, palette, fonts, cover_is_
     <div style="position:absolute;top:0;left:0;right:0;bottom:{bottom_reserve}px;padding:{top_pad}px 34px 12px;overflow:hidden;display:flex;flex-direction:column;justify-content:{justify};z-index:2;">
       {tag_html}
       {logo_html}
-      <h1 style="font-family:'Poppins';font-weight:700;font-size:{headline_size};letter-spacing:-0.3px;line-height:1.16;color:{heading_color};">{_fmt_body(headline)}</h1>
+      <h1 style="font-family:'Poppins';font-weight:700;font-size:{headline_size};letter-spacing:-0.3px;line-height:{line_height};color:{heading_color};{wrap}">{_fmt_body(headline)}</h1>
       {divider_html}
       {body_html}
     </div>

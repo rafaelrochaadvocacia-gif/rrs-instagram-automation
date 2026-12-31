@@ -31,6 +31,10 @@ slide; legenda com link ou endereco de site (o artigo e indicado so pelo QR Code
 - "ajuste": melhoraria a publicacao, mas nao impede (gancho mais forte, frase mais curta, \
 hashtag melhor).
 
+CAPA: o headline do slide 1 e o proprio titulo do artigo, escolhido pelo escritorio. Nao aponte \
+o tamanho nem a redacao dele como problema; continue apontando se ele estiver cortado ou ilegivel \
+na imagem.
+
 REGRAS DA OAB (Estatuto, Codigo de Etica e Disciplina, Provimento 205/2021): proibido \
 prometer ou insinuar resultado ("garantimos", "voce vai ganhar", "com certeza consegue"); \
 mercantilizacao (preco, honorarios, promocao, oferta, "gratis" como isca, urgencia artificial, \

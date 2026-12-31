@@ -204,6 +204,7 @@ def _signature_block(account, is_light, bottom_px):
     <div style="position:absolute;left:34px;right:34px;bottom:{bottom_px}px;padding-top:14px;border-top:1px solid {divider_color};z-index:2;">
       <div style="font-family:'Poppins';font-weight:600;font-size:15px;color:{name_color};margin-bottom:3px;">{html.escape(account['author_name'])}</div>
       <div style="font-family:'Poppins';font-weight:400;font-size:12px;color:{meta_color};line-height:1.35;">{html.escape(account['author_title'])}</div>
+      <div style="font-family:'Poppins';font-weight:400;font-size:12px;color:{meta_color};line-height:1.35;">{html.escape(account['author_oab'])}</div>
       <div style="font-family:'Poppins';font-weight:400;font-size:12px;color:{meta_color};line-height:1.35;">Escritório Rafael Rocha e Santos Advocacia</div>
     </div>
     """
@@ -222,6 +223,7 @@ def _qr_block(account, qr_url, is_light, bottom_px):
         <div style="margin-top:12px;">
           <div style="font-family:'Poppins';font-weight:600;font-size:13.5px;color:{name_color};margin-bottom:2px;">{html.escape(account['author_name'])}</div>
           <div style="font-family:'Poppins';font-weight:400;font-size:11px;color:{meta_color};line-height:1.35;">{html.escape(account['author_title'])}</div>
+          <div style="font-family:'Poppins';font-weight:400;font-size:11px;color:{meta_color};line-height:1.35;">{html.escape(account['author_oab'])}</div>
           <div style="font-family:'Poppins';font-weight:400;font-size:11px;color:{meta_color};line-height:1.35;">Escritório Rafael Rocha e Santos Advocacia</div>
         </div>"""
     return f"""
@@ -239,10 +241,10 @@ def _qr_block(account, qr_url, is_light, bottom_px):
 
 
 FOOTER_RESERVE = 74  # espaco reservado no rodape (@handle + barra + contador)
-SIGNATURE_RESERVE = 92  # espaco extra reservado acima do rodape para a assinatura
+SIGNATURE_RESERVE = 110 # espaco extra reservado acima do rodape para a assinatura
 QR_BOX = 116  # lado do quadro branco do QR Code no fechamento
 QR_RESERVE = QR_BOX + 30  # espaco extra reservado acima do rodape para o bloco do QR
-QR_SIGNATURE_RESERVE = 170  # idem, quando o bloco do QR inclui a assinatura do autor
+QR_SIGNATURE_RESERVE = 188 # idem, quando o bloco do QR inclui a assinatura do autor
 
 
 DRAFTS_PUBLISHED_DIR = os.path.join(os.path.dirname(__file__), "..", "drafts", "published")
@@ -274,6 +276,24 @@ def _cover_type(headline):
     if length <= 95:
         return "25px", "1.15"
     return "23px", "1.14"
+
+
+def _cover_headline(headline, color):
+    """Capa em dois niveis: titulo com ": " vira linha principal (ate os dois-pontos) e
+    sublinha menor; sem dois-pontos, um nivel so. O texto nao muda."""
+    head, colon, sub = headline.partition(": ")
+    main = head + ":" if colon else headline
+    size, line_height = _cover_type(main)
+    sub_html = ""
+    if colon:
+        ratio = 0.65 if len(sub) <= 70 else 0.62 if len(sub) <= 95 else 0.60
+        # Peso 500: so ha Poppins 400/500/700 embutidas (600 sairia em negrito).
+        sub_html = (
+            f'<p style="font-family:\'Poppins\';font-weight:500;font-size:{int(size[:-2]) * ratio:.1f}px;'
+            f'line-height:1.3;color:{color};opacity:0.82;margin-top:12px;text-wrap:balance;">'
+            f'{_fmt_body(sub)}</p>'
+        )
+    return main, size, line_height, sub_html
 
 
 def _slide_html(index, total, headline, body, account, palette, fonts, cover_is_dark=False, qr_url=None):
@@ -325,9 +345,10 @@ def _slide_html(index, total, headline, body, account, palette, fonts, cover_is_
     # anterior em PIL) para sobrar mais espaco vertical para corpo + assinatura.
     headline_size = "24px" if is_last else "29px"
     line_height = "1.16"
+    subline_html = ""
     if is_first:
         # A capa leva o titulo do artigo na integra (60-120 caracteres).
-        headline_size, line_height = _cover_type(headline)
+        headline, headline_size, line_height, subline_html = _cover_headline(headline, heading_color)
 
     wrap = "text-wrap:balance;" if is_first else ""
 
@@ -375,6 +396,7 @@ def _slide_html(index, total, headline, body, account, palette, fonts, cover_is_
       {tag_html}
       {logo_html}
       <h1 style="font-family:'Poppins';font-weight:700;font-size:{headline_size};letter-spacing:-0.3px;line-height:{line_height};color:{heading_color};{wrap}">{_fmt_body(headline)}</h1>
+      {subline_html}
       {divider_html}
       {body_html}
     </div>

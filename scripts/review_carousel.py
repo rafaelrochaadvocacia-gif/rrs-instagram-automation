@@ -8,7 +8,8 @@ classificado como "bloqueante" -- a regra e aplicada aqui no codigo, nao so no p
 """
 import json
 
-from generate_content import _run_claude_code, parse_json_reply, signing_rules
+from generate_content import (OWNER_DECISIONS, _run_claude_code, load_manual, parse_json_reply,
+                              signing_rules)
 
 NON_READ_TOOLS = ["Bash", "Edit", "Write", "MultiEdit", "NotebookEdit", "Glob", "Grep",
                   "WebFetch", "WebSearch", "Task", "TodoWrite"]
@@ -24,7 +25,9 @@ Classifique cada problema como:
 afirmacao juridica (lei, artigo, sumula, prazo, valor, percentual, data, requisito, documento) \
 que nao esteja no artigo-fonte ou que o contradiga; requisito apresentado como obrigatorio \
 quando o artigo usa linguagem de possibilidade; assinatura com autor ou titulo errado; numero \
-de OAB na legenda; texto cortado, sobreposto ou ilegivel nas imagens; letras separadas ou \
+da OAB ausente ou errado na legenda (quando a conta tem autor) ou na assinatura do ultimo slide; \
+alguem chamado de especialista em area diferente do titulo configurado; violacao de regra DEVE ou \
+NAO PODE do manual de conteudo; texto cortado, sobreposto ou ilegivel nas imagens; letras separadas ou \
 espacamento irregular dentro de palavras nas imagens (ex.: "f amilia", "def iciencia"), mesmo \
 que o texto continue legivel; erro de portugues visivel; slide fora de ordem ou sem sentido; QR Code ausente, cortado ou encoberto no ultimo \
 slide; legenda com link ou endereco de site (o artigo e indicado so pelo QR Code).
@@ -41,7 +44,12 @@ mercantilizacao (preco, honorarios, promocao, oferta, "gratis" como isca, urgenc
 "ultimas vagas"); superlativos autopromocionais ("o melhor", "o mais"); comparacao com outros \
 escritorios ou advogados; casos reais identificaveis, depoimentos ou resultados obtidos; \
 captacao ostensiva ou apelo emocional exagerado. Permitido: informar e educar, linguagem de \
-possibilidade ("pode ter direito"), convite sobrio para conversa "sem compromisso".
+possibilidade ("pode ter direito"), CTA de salvar, enviar ou ler o artigo. A publicidade DEVE \
+trazer nome e numero de inscricao na OAB (Codigo de Etica art. 44).
+
+MANUAL DO ESCRITORIO: o pedido traz o manual de conteudo. E o padrao contra o qual voce confere o \
+carrossel, especialmente a secao da OAB e o checklist do carrossel. Sao automaticos e corretos, \
+nao aponte: o formato da imagem, o contador e a seta do rodape e a capa em dois niveis.
 
 FIDELIDADE AO ARTIGO: o artigo-fonte e a unica fonte de verdade. Confira cada dado concreto do \
 carrossel e da legenda contra ele. Se um dado nao estiver no artigo, e bloqueante, mesmo que \
@@ -75,7 +83,12 @@ CARROSSEL (texto dos slides e legenda):
 {carousel_json}
 
 ARTIGO-FONTE -- "{article_title}":
-{article_text}"""
+{article_text}
+
+MANUAL DE CONTEUDO DO ESCRITORIO (padrao de revisao; os exemplos dele nao sao fonte de fatos)
+{manual}
+
+{owner_decisions}"""
 
 
 def review_carousel(account: dict, post: dict, article_text: str, content: dict,
@@ -93,6 +106,8 @@ def review_carousel(account: dict, post: dict, article_text: str, content: dict,
         ),
         article_title=post["title"],
         article_text=article_text,
+        manual=load_manual(),
+        owner_decisions=OWNER_DECISIONS,
     )
     raw = _run_claude_code(
         REVIEW_SYSTEM_PROMPT,

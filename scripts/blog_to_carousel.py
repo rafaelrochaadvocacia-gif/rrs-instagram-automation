@@ -30,7 +30,8 @@ from datetime import datetime, timezone
 import requests
 
 from blog_source import fetch_article_text, fetch_feed
-from generate_content import SYSTEM_PROMPT, _run_claude_code, parse_json_reply, signing_rules
+from generate_content import (OWNER_DECISIONS, SYSTEM_PROMPT, _run_claude_code, load_manual,
+                              parse_json_reply, signing_rules)
 from publish_draft import facebook_caption
 from publish_instagram import upload_to_cloudinary
 from render_carousel import render_carousel
@@ -57,21 +58,25 @@ interessante para quem rola o feed -- o carrossel nao precisa (nem deve) resumir
 Regra de assinatura da legenda: {signing_instruction}
 
 LEGENDA (campo "caption"), em paragrafos curtos separados por linha em branco (\\n\\n):
-(1) gancho que funciona sozinho; (2) contexto especifico do tema; (3) o insight principal, \
-reforcando autoridade tecnica sem jargao; (4) convite a comentar, salvar ou compartilhar; \
-(5) convite sobrio para falar com a equipe, sem forcar venda, com a assinatura conforme a regra \
-acima; (6) uma frase avisando que o artigo completo esta no blog e pode ser lido pelo QR Code do \
-ultimo slide; (7) ultima linha com 10 a 15 hashtags em portugues (amplas, nichadas, juridicas e \
-locais de Juiz de Fora/MG). Nao coloque link nem endereco de site na legenda. Nunca inclua numero \
-de registro na OAB na legenda.
+(1) abertura: os primeiros 125 caracteres trazem o termo que a pessoa pesquisa e a duvida \
+principal; (2) 3 a 6 linhas resumindo o conteudo, com a base legal que consta no artigo; (3) frase \
+de salvar ou enviar a quem precisa; (4) uma frase avisando que o artigo completo esta no blog e \
+pode ser lido pelo QR Code do ultimo slide; (5) assinatura conforme a regra acima, com o numero da \
+OAB; (6) ultima linha com 3 a 5 hashtags especificas. Nao coloque link nem endereco de site na \
+legenda.
 
 SLIDES: slide 1 e a capa e e fixo: o titulo do artigo, exatamente como escrito abaixo, com body \
 vazio. Titulo da capa: "{article_title}". Devolva o slide 1 no JSON mesmo assim (o conteudo dele \
 sera substituido pelo titulo). Do slide 2 em diante, continue naturalmente a partir desse titulo, \
-respondendo a pergunta ou expectativa que ele abre, sem repetir o titulo. Slides do \
-meio: headline curto + body de 1-2 frases (ate 220 caracteres), UMA ideia concreta por slide. \
-Ultimo slide: fechamento que prioriza salvar/compartilhar/comentar antes do convite a contato, \
-com body de no maximo 160 caracteres -- a parte de baixo desse slide e ocupada automaticamente \
+respondendo a pergunta ou expectativa que ele abre, sem repetir o titulo. O slide 2 e a \
+"segunda capa" e deve funcionar sozinho: uma pessoa hipotetica apresentada com "Imagine...", um \
+numero concreto do artigo ou a propria pergunta do cliente. Slides do meio: headline curto + body \
+de 1-2 frases, UMA ideia por slide, no maximo 30 a 40 palavras por slide (headline + body). \
+Numeros, prazos e artigos de lei somente os que estao no artigo. Sem medo, sem inimigo, sem \
+promessa. Pode usar narrativa com personagem ("Imagine a dona Maria, 65 anos..."), SEM rotulo \
+"exemplo ficticio", nunca caso real e nunca com desfecho vitorioso. Ultimo slide: fechamento cujo \
+CTA e salvar, enviar a quem precisa ou ler o artigo pelo QR Code (nunca "comente PALAVRA" nem \
+convite a contratar ou chamar), com body de no maximo 160 caracteres -- a parte de baixo desse slide e ocupada automaticamente \
 pelo QR Code do artigo e pela assinatura, entao nao escreva no slide "escaneie o QR Code" nem \
 repita a assinatura.
 {feedback_block}
@@ -80,7 +85,14 @@ Formato de resposta (JSON estrito, sem markdown):
 {{"topic": "tema em poucas palavras", "slides": [{{"headline": "...", "body": "..."}}], "caption": "..."}}
 
 ARTIGO -- "{article_title}":
-{article_text}"""
+{article_text}
+
+MANUAL DE CONTEUDO DO ESCRITORIO (siga como regra)
+Ele prevalece sobre as estrategias de copywriting do system prompt. Os exemplos do manual nao sao \
+fonte de fatos: a unica fonte e o artigo acima.
+{manual}
+
+{owner_decisions}"""
 
 FEEDBACK_BLOCK = """
 VERSAO ANTERIOR (reprovada pelo revisor):
@@ -136,8 +148,10 @@ def write_carousel(account, post, article_text, model, previous=None, feedback="
         feedback_block=feedback_block,
         article_title=post["title"],
         article_text=article_text,
+        manual=load_manual(),
+        owner_decisions=OWNER_DECISIONS,
     )
-    content = parse_json_reply(_run_claude_code(
+    content =parse_json_reply(_run_claude_code(
         SYSTEM_PROMPT, prompt, timeout=300, model=model, disallowed_tools=",".join(NON_READ_TOOLS + ["Read"]),
     ))
     if not 5 <= len(content.get("slides", [])) <= 10:

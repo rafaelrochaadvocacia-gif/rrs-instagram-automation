@@ -19,12 +19,23 @@ O processo tem DUAS etapas:
 Saida: dict com:
   - topic: tema escolhido do carrossel
   - slides: lista de dicts {"headline": str, "body": str} (uma por slide, 8 a 10 slides)
-  - caption: legenda para o post (com CTA sobrio e hashtags, sem numero de OAB)
+  - caption: legenda para o post (com CTA sobrio, hashtags e, se houver autor, assinatura com
+    o numero da OAB)
 """
 import json
 import os
 import random
 import subprocess
+
+MANUAL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs",
+                           "manual_conteudo_instagram.md")
+
+# Decisoes do Rafael que prevalecem sobre trechos do manual ou dos prompts que digam o contrario.
+OWNER_DECISIONS = """DECISOES DO RAFAEL (prevalecem sobre qualquer trecho em contrario):
+- Personagem hipotetico ("Imagine a dona Maria, 65 anos...") e permitido SEM o rotulo "Exemplo \
+ficticio"; nunca caso real e nunca desfecho vitorioso.
+- A legenda das contas com autor leva nome, titulo, numero da OAB e nome do escritorio; o titulo \
+configurado na conta esta autorizado, inclusive quando diz "Especialista"."""
 
 SYSTEM_PROMPT = """Voce atua como uma agencia completa de marketing juridico de altissimo \
 nivel, reunindo em uma so pessoa as competencias de Diretor Criativo, Estrategista de \
@@ -167,7 +178,8 @@ escolhidos) e essa checklist ficam SOMENTE no seu raciocinio interno -- nunca in
 notas, analise ou pontuacao no JSON de resposta, que deve conter apenas os campos pedidos.
 
 PODE: informar e educar sobre direitos, leis e prazos; mencionar areas de atuacao; usar \
-exemplos hipoteticos rotulados como ilustracao; convidar para consulta "sem compromisso"; \
+personagem hipotetico apresentado com "Imagine..." (sem rotulo, nunca caso real, sem desfecho \
+vitorioso);convidar para consulta "sem compromisso"; \
 usar linguagem de possibilidade ("pode ter direito", "e possivel pleitear").
 
 NAO PODE: prometer ou garantir resultado ("garantimos", "voce vai ganhar"); usar \
@@ -254,7 +266,7 @@ Formato de resposta (JSON estrito):
     {{"headline": "titulo curto do proximo ponto", "body": "1-2 frases explicando, concreto e especifico, ate 220 caracteres -- repita este padrao de slide de conteudo ate somar 8 a 10 slides no TOTAL (incluindo capa e fechamento)"}},
     {{"headline": "fechamento: prioriza salvar/compartilhar/comentar antes do contato direto", "body": "reforco acolhedor + convite sutil para consulta, sem prometer resultado, so depois de incentivar salvar/compartilhar/comentar"}}
   ],
-  "caption": "legenda formatada em paragrafos curtos separados por linha em branco (\\n\\n dentro da string JSON), seguindo ESTA estrutura: (1) gancho que funciona sozinho, sem depender do carrossel, 1 frase curta; (2) paragrafo curto com o contexto/problema, especifico ao tema; (3) paragrafo curto com o diferencial ou insight principal do carrossel, reforcando autoridade tecnica; (4) quando fizer sentido, uma linha convidando a comentar, salvar e/ou compartilhar (ex: comentar se ja passou por isso, marcar um amigo, salvar o post); (5) convite para falar com a equipe, 1-2 frases, sem forcar venda; (6) linha de CTA comecando com o emoji de envelope seguido de convite objetivo para mensagem no WhatsApp/direct; (7) ultima linha com 10 a 15 hashtags relevantes em portugues, misturando amplas, nichadas, locais (Juiz de Fora/MG) e juridicas, separadas por espaco. IMPORTANTE: em nenhum ponto da legenda inclua numero de registro na OAB (nem 'OAB/MG', nem numeros de inscricao) -- assine so com nome e titulo/especialidade quando houver autor."
+  "caption": "legenda formatada em paragrafos curtos separados por linha em branco (\\n\\n dentro da string JSON), seguindo ESTA estrutura: (1) gancho que funciona sozinho, sem depender do carrossel, 1 frase curta; (2) paragrafo curto com o contexto/problema, especifico ao tema; (3) paragrafo curto com o diferencial ou insight principal do carrossel, reforcando autoridade tecnica; (4) quando fizer sentido, uma linha convidando a comentar, salvar e/ou compartilhar (ex: comentar se ja passou por isso, marcar um amigo, salvar o post); (5) convite para falar com a equipe, 1-2 frases, sem forcar venda; (6) linha de CTA comecando com o emoji de envelope seguido de convite objetivo para mensagem no WhatsApp/direct; (7) ultima linha com 3 a 5 hashtags especificas em portugues, separadas por espaco. A assinatura da legenda segue a regra de assinatura informada no fim deste pedido."
 }}
 
 Slide 1 e so capa (headline forte e especifico, body vazio). Os slides do meio tem headline \
@@ -284,7 +296,7 @@ situacao e orientar voce sobre o melhor caminho.
 
 [emoji de envelope] Envie uma mensagem no WhatsApp para uma conversa sem compromisso.
 
-#Hashtag1 #Hashtag2 #Hashtag3 #Hashtag4 #Hashtag5 #Hashtag6 #Hashtag7 #Hashtag8 #Hashtag9 #Hashtag10
+#Hashtag1 #Hashtag2 #Hashtag3 #Hashtag4
 
 {signing_instruction}{extra_instruction_block}"""
 
@@ -473,17 +485,27 @@ def parse_json_reply(text: str) -> dict:
     return json.loads(text)
 
 
+def load_manual() -> str:
+    """Manual de conteudo do escritorio, lido a cada execucao. Sem ele nada e gerado."""
+    with open(MANUAL_PATH, encoding="utf-8-sig") as f:
+        manual = f.read().strip()
+    if not manual:
+        raise RuntimeError(f"Manual de conteudo vazio: {MANUAL_PATH}")
+    return manual
+
+
 def signing_rules(account: dict) -> tuple[str, str]:
     """Retorna (author_line, signing_instruction) conforme a conta tenha ou nao autor."""
     has_author = bool(account.get("author_name"))
     if has_author:
-        author_line = f"Autor que assina: {account['author_name']}, {account['author_title']}"
+        author_line = (f"Autor que assina: {account['author_name']}, {account['author_title']}, "
+                       f"{account['author_oab']}")
+        signature = (f"{account['author_name']}, {account['author_title']} — {account['author_oab']} — "
+                     "Escritório Rafael Rocha e Santos Advocacia")
         signing_instruction = (
-            "Assine o convite final da legenda com o nome do autor, o titulo/especialidade E uma "
-            "mencao explicita ao escritorio Rafael Rocha e Santos Advocacia (ex.: 'Dr. Fulano, "
-            "Advogado Especialista em X -- Escritorio Rafael Rocha e Santos Advocacia'). NUNCA "
-            "inclua o numero de registro na OAB (nem 'OAB/MG', nem o numero) na legenda -- isso "
-            "nao deve aparecer em nenhuma hipotese."
+            "Assine a legenda com o nome do autor, o titulo, o numero da OAB (obrigatorio, Codigo de "
+            f"Etica art. 44) e o nome do escritorio, exatamente assim: '{signature}'. Nunca chame "
+            "ninguem de especialista em area diferente da que consta nesse titulo."
         )
     else:
         author_line = "Este perfil publica em nome institucional do escritorio, sem assinatura de um advogado especifico."

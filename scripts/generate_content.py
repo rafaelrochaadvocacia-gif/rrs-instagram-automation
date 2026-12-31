@@ -35,19 +35,41 @@ MANUAL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "do
 OWNER_DECISIONS = """DECISOES DO RAFAEL (prevalecem sobre qualquer trecho em contrario):
 - Personagem hipotetico ("Imagine a dona Maria, 65 anos...") e permitido SEM o rotulo "Exemplo \
 ficticio"; nunca caso real e nunca desfecho vitorioso.
-- A legenda das contas com autor leva nome, titulo, numero da OAB e nome do escritorio; o titulo \
-configurado na conta esta autorizado, inclusive quando diz "Especialista".
-- O fechamento "Salve e envie a quem precisa saber disso. Siga @<usuario da conta> para mais \
-informacoes como esta." (no ultimo slide e na legenda do carrossel, na ultima cena e na legenda \
-do Reels) e obrigatorio e permitido: e informativo e nao oferece servico.
+- A legenda das contas com autor termina com a assinatura em 3 linhas (nome / titulo / numero \
+da OAB); o titulo configurado na conta esta autorizado, inclusive quando diz "Especialista".
+- Fechamentos obrigatorios e permitidos (informativos, nao oferecem servico): no ultimo slide, \
+"Salve este conteudo e compartilhe com quem precisa saber disso." e "Siga @<usuario da conta> \
+para mais informacoes sobre seus direitos."; na legenda, "Salve este conteudo e compartilhe com \
+quem precisa dessa informacao." e "Siga @<usuario da conta> para acompanhar mais conteudos sobre \
+<area>."; no Reels, "Esta passando por <situacao> ou conhece alguem nessa situacao? Salve e \
+compartilhe este video!".
+- O padrao-ouro (secao 9 do manual), escrito pelo Rafael, e o nivel MINIMO de qualidade: \
+historia com personagem, slides explicados em linguagem simples com uma frase-sintese em \
+negrito, sem numero de artigo de lei/REsp/sumula nos slides, legenda na estrutura fixa.
 - Escreva SEMPRE "Imposto de Renda" por extenso, nunca a sigla "IR", em qualquer texto (capa, \
 slides, legenda, hashtags e roteiro do Reels). IRPJ e IRRF sao outras siglas e podem ser usadas."""
 
 
+SAVE_SHARE_CTA = "Salve este conteúdo e compartilhe com quem precisa saber disso."
+CAPTION_SAVE_SHARE_CTA = "Salve este conteúdo e compartilhe com quem precisa dessa informação."
+
+
 def follow_cta(account: dict) -> str:
-    """Fechamento padrao do carrossel e do Reels (decisao do Rafael)."""
-    return ("Salve e envie a quem precisa saber disso. "
-            f"Siga @{account['ig_username']} para mais informações como esta.")
+    """Convite para seguir, no ultimo slide do carrossel (padrao-ouro do Rafael)."""
+    return f"Siga @{account['ig_username']} para mais informações sobre seus direitos."
+
+
+def caption_follow_cta(account: dict) -> str:
+    """Convite para seguir, na legenda do carrossel e do Reels (padrao-ouro do Rafael)."""
+    return (f"Siga @{account['ig_username']} para acompanhar mais conteúdos sobre "
+            f"{account['practice_area']}.")
+
+
+def caption_signature(account: dict) -> str:
+    """Assinatura da legenda em 3 linhas (nome / titulo / OAB); vazia em conta sem autor."""
+    if not account.get("author_name"):
+        return ""
+    return "\n".join(account[k] for k in ("author_name", "author_title", "author_oab") if account.get(k))
 
 
 def expand_ir(text: str) -> str:
@@ -532,12 +554,12 @@ def signing_rules(account: dict) -> tuple[str, str]:
     if has_author:
         author_line = (f"Autor que assina: {account['author_name']}, {account['author_title']}, "
                        f"{account['author_oab']}")
-        signature = (f"{account['author_name']}, {account['author_title']} — {account['author_oab']} — "
-                     "Escritório Rafael Rocha e Santos Advocacia")
+        signature = caption_signature(account).replace("\n", " / ")
         signing_instruction = (
-            "Assine a legenda com o nome do autor, o titulo, o numero da OAB (obrigatorio, Codigo de "
-            f"Etica art. 44) e o nome do escritorio, exatamente assim: '{signature}'. Nunca chame "
-            "ninguem de especialista em area diferente da que consta nesse titulo."
+            "Assine a legenda com o nome do autor, o titulo e o numero da OAB (obrigatorio, Codigo de "
+            f"Etica art. 44), em 3 linhas separadas por \\n, exatamente assim: '{signature}' (cada "
+            "' / ' e uma quebra de linha). Nunca chame ninguem de especialista em area diferente da "
+            "que consta nesse titulo."
         )
     else:
         author_line = "Este perfil publica em nome institucional do escritorio, sem assinatura de um advogado especifico."

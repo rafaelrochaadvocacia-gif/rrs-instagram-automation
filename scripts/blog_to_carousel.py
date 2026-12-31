@@ -34,7 +34,8 @@ from datetime import datetime, timezone
 import requests
 
 from blog_source import fetch_article_text, fetch_feed, fetch_post, normalize_url
-from generate_content import (OWNER_DECISIONS, SYSTEM_PROMPT, _run_claude_code, ensure_in_caption,
+from generate_content import (CAPTION_SAVE_SHARE_CTA, OWNER_DECISIONS, SAVE_SHARE_CTA, SYSTEM_PROMPT,
+                              _run_claude_code, caption_follow_cta, caption_signature, ensure_in_caption,
                               expand_ir, follow_cta, load_manual, parse_json_reply, signing_rules)
 from publish_draft import facebook_caption
 from publish_instagram import redact, upload_to_cloudinary
@@ -58,44 +59,87 @@ WRITER_PROMPT_TEMPLATE = """Transforme o artigo do blog abaixo em um carrossel d
 (8 a 10 slides) para a conta {page_name} (@{ig_username}), area "{practice_area}". O mesmo \
 carrossel tambem sera publicado na Pagina do Facebook da conta.
 
+NIVEL EXIGIDO: o carrossel, a capa e a legenda precisam chegar, no MINIMO, ao nivel do \
+PADRAO-OURO escrito pelo Rafael (secao 9 do manual, abaixo). Imite a estrutura, o tom, a densidade, \
+os conectores e o ritmo dele; os FATOS vem somente do artigo da vez.
+
 FONTE UNICA: use SOMENTE informacoes que estao no artigo. Nao acrescente lei, artigo, sumula, \
 prazo, valor, percentual, data, requisito ou documento que nao esteja nele, e nao transforme em \
-regra obrigatoria o que o artigo trata como possibilidade. Selecione o que for mais util e \
-interessante para quem rola o feed -- o carrossel nao precisa (nem deve) resumir o artigo inteiro.
+regra obrigatoria o que o artigo trata como possibilidade ("em regra", "podem", "pode ser \
+considerado"). Selecione o que for mais util para quem rola o feed -- o carrossel nao resume o \
+artigo inteiro, ele conta uma historia.
 
 {author_line}
 Regra de assinatura da legenda: {signing_instruction}
 
-LEGENDA (campo "caption"), em paragrafos curtos separados por linha em branco (\\n\\n):
-(0) primeira linha, sozinha: "📌 {article_title}"; (1) abertura: os primeiros 125 caracteres trazem o termo que a pessoa pesquisa e a duvida \
-principal; (2) 3 a 6 linhas resumindo o conteudo, com a base legal que consta no artigo; (3) este \
-paragrafo, exatamente assim: "{cta}"; (4) uma frase avisando que o artigo completo esta no blog e \
-pode ser lido pelo QR Code do ultimo slide; (5) assinatura conforme a regra acima, com o numero da \
-OAB; (6) ultima linha com 3 a 5 hashtags especificas. Nao coloque link nem endereco de site na \
-legenda.
+CAPA (campo "cover_options"): 3 opcoes, TODAS sobre o TEMA PRINCIPAL do artigo (nunca sobre um \
+tema secundario dele). A melhor capa e a pergunta clara que o publico realmente pesquisa -- pode \
+ficar proxima do titulo do artigo. Cada opcao usa um angulo diferente ("pergunta do publico", \
+"situação + virada", "número ou prazo", "mito x verdade", "personagem") e tem dois niveis: "main", \
+linha principal de ate 10 palavras (ex.: "Previdência privada entra na partilha do divórcio?"); \
+"sub", linha de apoio que mostra o que esta em jogo (ex.: "O tipo de plano pode mudar o resultado \
+da partilha."). Sem sensacionalismo, promessa, medo ou inimigo.
 
-CAPA (campo "cover_options"): a capa NAO e o titulo do artigo. Escreva 3 opcoes de capa atrativas, \
-cada uma com uma formula DIFERENTE, escolhida entre: "situação + virada", "pergunta do cliente", \
-"número ou prazo", "mito x verdade", "personagem" ("Imagine a dona Maria, 65 anos..."). Cada opcao \
-tem dois niveis: "main", linha principal forte, de ate 10 palavras; e "sub", linha de apoio curta \
-que faz a pessoa arrastar. Use somente fatos do artigo (fato, numero, prazo, a duvida do cliente), \
-dentro das regras da OAB: sem promessa, sem medo, sem inimigo.
+SLIDES -- a historia (manual 3.3), na ordem:
+1. capa: devolva {{"headline": "", "sub": "", "body": ""}} (e montada automaticamente com a opcao \
+escolhida pelo revisor; o slide 2 deve funcionar com qualquer uma das 3);
+2. exemplo: headline do tipo "Vamos a um exemplo?"; personagem hipotetico nomeado numa situacao \
+concreta tirada do artigo, em 2-3 paragrafos, terminando com a DUVIDA dele em negrito \
+(SEM rotulo "exemplo ficticio", nunca caso real, nunca desfecho vitorioso nem valores recebidos);
+3. regra-base: a regra geral e por que ela nao basta;
+4 a 7. revelacoes, uma por slide: cada tipo/regra; um slide de "por que" ("Mas por que...?"); a \
+quebra de expectativa ("A regra e diferente"); a surpresa ("E atenção:");
+8. o erro que pode passar despercebido ("Imagine negociar sem considerar..."), a consequencia e \
+o que fazer;
+9. checklist "Antes de ..., confira:" com 4 a 6 itens "✔ " e uma frase final em negrito;
+10. encerramento: headline com afirmacao de sintese (pode ter "!"); body com 1 paragrafo de \
+sintese, a pergunta empatica em negrito ligada a situacao do publico + uma frase informativa \
+("**Está passando por um divórcio?** Não deixe de verificar..."), depois "{save_share}" e \
+"{cta}" em paragrafos proprios. NAO escreva assinatura, OAB, "QR Code" nem "leia o artigo" nesse \
+slide: o rodape com QR Code e assinatura e automatico.
+Com menos revelacoes no artigo, junte etapas (minimo 8 slides), mas mantenha a ordem.
 
-SLIDES: o slide 1 e a capa, montada automaticamente a partir da opcao escolhida pelo revisor: \
-devolva-o no JSON com headline e body vazios. O slide 2 deve funcionar com qualquer uma das 3 \
-opcoes, sem repetir a capa. Ele e a "segunda capa" e deve funcionar sozinho: uma pessoa hipotetica apresentada com "Imagine...", um \
-numero concreto do artigo ou a propria pergunta do cliente. Slides do meio: headline curto + body \
-de 1-2 frases, UMA ideia por slide, no maximo 30 a 40 palavras por slide (headline + body). \
-Numeros, prazos e artigos de lei somente os que estao no artigo. Sem medo, sem inimigo, sem \
-promessa. Pode usar narrativa com personagem ("Imagine a dona Maria, 65 anos..."), SEM rotulo \
-"exemplo ficticio", nunca caso real e nunca com desfecho vitorioso. Ultimo slide: headline curto de \
-sintese e body exatamente "{cta}" (nunca "comente PALAVRA" nem convite a contratar ou chamar) -- a \
-parte de baixo desse slide e ocupada automaticamente \
-pelo QR Code do artigo e pela assinatura, entao nao escreva no slide "escaneie o QR Code" nem \
-repita a assinatura.
+CADA SLIDE DO MEIO (2 a 9):
+- "headline": um passo da historia, nao um rotulo seco: pergunta que o leitor faria ("Mas por \
+que esses planos podem ser divididos?", "E o FGTS? Tem outro detalhe importante"), revelacao \
+("Fundo de pensão: a regra é diferente") ou alerta ("Um erro pode passar despercebido na \
+partilha"). Ate cerca de 9 palavras, em caixa normal (o layout cuida do estilo).
+- "body": 2 a 4 paragrafos curtos, cerca de 40 a 70 palavras no total (checklist ate ~80), \
+explicando em linguagem simples o que, por que e o que muda para o leitor. Ligue as ideias com \
+conectores ("Mas", "Ou seja", "Por isso", "Isso porque", "Já", "E atenção:"). Slide com uma frase \
+solta ou telegrafica e reprovado.
+- EXATAMENTE uma frase-sintese em negrito (**...**) por slide -- normalmente a ultima; no slide 2 \
+e a duvida do personagem.
+- SEM numero de artigo de lei, inciso, REsp, sumula ou lei nos slides ("art. 1.659", "REsp...", \
+"Lei 8.213"): diga "O STJ entende que...", "a legislacao preve excecoes". As citacoes ficam no \
+artigo do blog.
+FORMATO DO BODY: paragrafos separados por "\\n\\n"; itens de checklist em linhas proprias \
+(separadas por "\\n") comecando com "✔ "; negrito so com **...**. Sem outros marcadores, sem \
+emoji, sem caixa alta em frase inteira. Exemplo de um slide no formato certo:
+{{"headline": "Mas por que esses planos podem ser divididos?", "body": "Na fase de acumulação, o \
+titular pode realizar aportes e resgates.\\n\\nOu seja, os valores possuem características de \
+investimento financeiro, e não apenas de benefício previdenciário.\\n\\n**É essa diferença que \
+ajuda a explicar por que a previdência aberta pode entrar na partilha.**"}}
+
+LEGENDA (campo "caption"), na estrutura do padrao-ouro (manual 3.7), em paragrafos curtos \
+separados por linha em branco (\\n\\n):
+(1) a pergunta da capa + uma resposta-teaser com "!" (os primeiros 125 caracteres trazem o termo \
+pesquisado); (2) "Muitas pessoas não sabem, mas ..." com o ponto central; (3) uma linha de \
+contexto terminando com dois-pontos; (4) lista de 3 a 5 regras, uma por linha (separadas por \
+"\\n"), cada uma comecando com "• "; (5) por que importa ("Por isso, antes de ..., é importante \
+..."); (6) "Um detalhe que passa despercebido hoje pode fazer diferença ..." (adaptado ao tema); \
+(7) pergunta empatica ("Está passando por ...?") + uma frase informativa; (8) exatamente \
+"{caption_save_share}"; (9) exatamente "{caption_cta}"; (10) assinatura em 3 linhas conforme a \
+regra acima; (11) ultima linha com 3 a 5 hashtags especificas.
+NAO PODE na legenda: linha com o titulo do artigo ou "📌"; frase sobre QR Code ou "artigo \
+completo no blog"; link ou endereco de site (no Facebook o link entra sozinho); numero de lei, \
+REsp ou sumula; mais de 3 emojis.
+
+Sempre: sem medo, sem inimigo, sem promessa, sem "comente PALAVRA", sem convite a contratar ou \
+chamar no direct. Escreva "Imposto de Renda" por extenso, nunca "IR".
 {feedback_block}
 Nao use ferramentas: responda diretamente, numa unica mensagem, apenas com o JSON.
-Formato de resposta (JSON estrito, sem markdown):
+Formato de resposta (JSON estrito, sem markdown em volta):
 {{"topic": "tema em poucas palavras", "cover_options": [{{"formula": "...", "main": "...", "sub": "..."}}], \
 "slides": [{{"headline": "...", "body": "..."}}], "caption": "..."}}
 "cover_options" tem exatamente 3 itens.
@@ -103,9 +147,9 @@ Formato de resposta (JSON estrito, sem markdown):
 ARTIGO -- "{article_title}":
 {article_text}
 
-MANUAL DE CONTEUDO DO ESCRITORIO (siga como regra)
-Ele prevalece sobre as estrategias de copywriting do system prompt. Os exemplos do manual nao sao \
-fonte de fatos: a unica fonte e o artigo acima.
+MANUAL DE CONTEUDO DO ESCRITORIO (siga como regra; a secao 9 e o padrao-ouro)
+Ele prevalece sobre as estrategias de copywriting do system prompt. Os exemplos do manual, \
+inclusive o padrao-ouro, nao sao fonte de fatos: a unica fonte e o artigo acima.
 {manual}
 
 {owner_decisions}"""
@@ -152,12 +196,27 @@ def cover_slide(option: dict) -> dict:
     return {"headline": option["main"], "sub": option["sub"], "body": ""}
 
 
-def title_first(caption: str, title: str) -> str:
-    """O titulo do artigo (que nao e mais a capa) abre a legenda."""
-    first, _, rest = caption.strip().partition("\n")
-    if first.lstrip("📌 ").strip() in (title, expand_ir(title)):
-        caption = rest.strip()
-    return f"📌 {title}\n\n{caption.strip()}"
+def closing_body(body: str, account: dict) -> str:
+    """Ultimo slide: tira assinatura/OAB/QR escritos pelo redator (o rodape e automatico) e
+    garante os convites de salvar/compartilhar e de seguir."""
+    blocked = [account.get("author_oab"), account.get("author_name"), "QR Code", "QR code"]
+    paragraphs = [p.strip() for p in body.split("\n\n") if p.strip()]
+    paragraphs = [p for p in paragraphs if not any(b and b in p for b in blocked)]
+    if not any("salve" in p.lower() for p in paragraphs):
+        paragraphs.append(SAVE_SHARE_CTA)
+    if f"@{account['ig_username']}" not in " ".join(paragraphs):
+        paragraphs.append(follow_cta(account))
+    return "\n\n".join(paragraphs)
+
+
+def finish_caption(caption: str, account: dict) -> str:
+    """Rede de seguranca da legenda: convite para seguir e assinatura de 3 linhas com OAB."""
+    caption = caption.strip()
+    follow = caption_follow_cta(account)
+    caption = ensure_in_caption(caption, f"Siga @{account['ig_username']}", follow)
+    if account.get("author_oab"):
+        caption = ensure_in_caption(caption, account["author_oab"], caption_signature(account))
+    return caption
 
 
 def write_carousel(account, post, article_text, model, previous=None, feedback=""):
@@ -179,8 +238,11 @@ def write_carousel(account, post, article_text, model, previous=None, feedback="
         manual=load_manual(),
         owner_decisions=OWNER_DECISIONS,
         cta=follow_cta(account),
+        save_share=SAVE_SHARE_CTA,
+        caption_save_share=CAPTION_SAVE_SHARE_CTA,
+        caption_cta=caption_follow_cta(account),
     )
-    content =parse_json_reply(_run_claude_code(
+    content = parse_json_reply(_run_claude_code(
         SYSTEM_PROMPT, prompt, timeout=300, model=model, disallowed_tools=",".join(NON_READ_TOOLS + ["Read"]),
     ))
     if not 5 <= len(content.get("slides", [])) <= 10:
@@ -196,10 +258,8 @@ def write_carousel(account, post, article_text, model, previous=None, feedback="
         for k in ("headline", "body"):
             slide[k] = expand_ir(slide.get(k) or "")
     content["slides"][0] = cover_slide(options[0])
-    cta = follow_cta(account)
-    content["slides"][-1]["body"] = cta
-    caption = title_first(content["caption"], post["title"])
-    content["caption"] = expand_ir(ensure_in_caption(caption, cta, cta))
+    content["slides"][-1]["body"] = closing_body(content["slides"][-1]["body"], account)
+    content["caption"] = expand_ir(finish_caption(content["caption"], account))
     content["qr_url"] = post["link"]
     return content
 
@@ -258,13 +318,15 @@ def cover_options_markdown(draft: dict) -> str:
 
 
 def slides_copy_markdown(slides: list[dict], first: int = 1) -> str:
-    lines = []
+    """Copy dos slides para a issue, preservando paragrafos, checklist e negrito."""
+    blocks = []
     for i, slide in enumerate(slides[first - 1:], first):
-        if slide.get("sub"):
-            slide = {**slide, "body": slide["sub"]}
-        headline, body = (" ".join((slide.get(k) or "").split()) for k in ("headline", "body"))
-        lines.append(f"**Slide {i}:** {headline}" + (f" — {body}" if body else ""))
-    return "\n\n".join(lines)
+        body = slide.get("sub") or slide.get("body") or ""
+        headline = " ".join((slide.get("headline") or "").split())
+        lines = [" ".join(line.split()) for line in body.split("\n")]
+        text = "  \n".join(line for line in lines if line)
+        blocks.append(f"**Slide {i} — {headline}**" + (f"  \n{text}" if text else ""))
+    return "\n\n".join(blocks)
 
 
 def reel_issue_section(draft: dict) -> str:

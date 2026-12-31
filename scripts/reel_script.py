@@ -1,25 +1,35 @@
 """
 Roteiro de Reels sem rosto para o mesmo artigo do carrossel, no formato do gerador de video
-local do escritorio (tema, cenas[{destaque,texto,tipo,...}], final{narracao,lema}, legenda), mais
-os campos "voz" e "account_key". O video e gerado localmente, depois que Rafael aprova o roteiro.
+local do escritorio (tema, cenas[{funcao,destaque,texto,tipo,...}], final{narracao,lema}, legenda),
+mais os campos "voz" e "account_key". O nivel minimo e o roteiro do padrao-ouro do Rafael (secao 9
+do manual): cada cena com uma funcao (GANCHO, revelacoes, ALERTA E ORIENTACAO, CHAMADA PARA ACAO). O video e gerado localmente, depois que Rafael aprova o roteiro.
 """
 import json
 import math
 
-from generate_content import (OWNER_DECISIONS, _run_claude_code, ensure_in_caption, expand_ir,
-                              follow_cta, load_manual, parse_json_reply, signing_rules)
+from generate_content import (CAPTION_SAVE_SHARE_CTA, OWNER_DECISIONS, _run_claude_code,
+                              caption_follow_cta, caption_signature, ensure_in_caption, expand_ir,
+                              load_manual, parse_json_reply, signing_rules)
 from review_carousel import NON_READ_TOOLS
 
 WORDS_PER_SECOND = 2.3
+TARGET_SECONDS = "45 a 50"
+TARGET_WORDS = "110 a 130"
 MAX_SECONDS = 60
-MAX_WORDS = 135
+MIN_WORDS, MAX_WORDS = 85, 135
 MIN_SCENES, MAX_SCENES = 4, 9
 MAX_HIGHLIGHT_CHARS = 22
 MAX_TEXT_CHARS = 160
 FEMALE_VOICE_ACCOUNTS = {"previdenciaria", "familia"}
-CTA_START = "salve e envie a quem precisa"
-CTA_HIGHLIGHT = "SALVE E ENVIE"
+CTA_MARK = "salve e compartilhe"
+CTA_FALLBACK = "Salve e compartilhe este vídeo com quem precisa dessa informação!"
+CTA_HIGHLIGHT = "SALVE E COMPARTILHE!"
 CTA_ICON = "salvar"
+# Funcao narrativa de cada cena (padrao-ouro do Rafael). A primeira e o gancho e a ultima, o CTA.
+HOOK_FUNCTION = "GANCHO"
+CTA_FUNCTION = "CHAMADA PARA AÇÃO"
+SCENE_FUNCTIONS = (HOOK_FUNCTION, "PRIMEIRA REVELAÇÃO", "QUEBRA DE EXPECTATIVA", "SEGUNDA REVELAÇÃO",
+                   "TERCEIRA REVELAÇÃO", "ALERTA E ORIENTAÇÃO", CTA_FUNCTION)
 FORBIDDEN_TERMS = ("procure um advogado", "contrate", "comente")
 LEMA = "Informação para proteger os seus direitos"
 
@@ -89,35 +99,63 @@ percentual, requisito ou documento que nao esteja nele, e nao transforme possibi
 {author_line}
 Regra de assinatura da legenda: {signing_instruction}
 
-DURACAO (decisao do Rafael, prevalece sobre a faixa de 25 a 40 s do manual): variavel conforme o \
-tema, no MAXIMO {max_seconds} s, ou seja, no maximo {max_words} palavras somando todos os \
-"cenas[].texto" e "final.narracao". Use so o necessario.
+NIVEL EXIGIDO: no MINIMO o nivel do roteiro de Reels do PADRAO-OURO escrito pelo Rafael (secao 9 \
+do manual, abaixo): mais rapido que o carrossel, gancho forte, revelacoes surpreendentes e \
+conclusao que incentiva o compartilhamento. Imite estrutura, tom e ritmo; os fatos vem so do \
+artigo.
 
-CENAS: de {min_scenes} a {max_scenes} cenas, uma ideia por cena. "destaque": CAIXA ALTA, ate \
-{max_highlight} caracteres. "texto": a frase narrada, ate {max_text} caracteres. A primeira cena e \
-o gancho (0 a 3 s), construido a partir do titulo do artigo ou da pergunta principal dele, com o \
-tema na primeira frase. A ultima cena tem o texto exatamente: "{cta}"
+DURACAO: {target_seconds} s, ou seja, cerca de {target_words} palavras somando todos os \
+"cenas[].texto" e "final.narracao" (minimo {min_words}, maximo {max_words} palavras = \
+{max_seconds} s).
+
+CENAS: de {min_scenes} a {max_scenes} cenas, cada uma com "funcao", na ordem: "GANCHO" (0 a 5 s) \
+-> "PRIMEIRA REVELAÇÃO" -> "QUEBRA DE EXPECTATIVA" -> "SEGUNDA REVELAÇÃO" (opcional: "TERCEIRA \
+REVELAÇÃO") -> "ALERTA E ORIENTAÇÃO" -> "CHAMADA PARA AÇÃO" (a ultima). A assinatura do \
+escritorio e o card final automatico ("final"), nao uma cena.
+- GANCHO: nos 3 primeiros segundos, a pergunta que o publico pesquisa sobre o TEMA PRINCIPAL + \
+"Cuidado: ..." (ex.: "Previdência privada entra na partilha do divórcio? Cuidado: nem todo plano \
+recebe o mesmo tratamento!").
+- Revelacoes: uma regra por cena, em linguagem simples; a quebra de expectativa comeca com \
+"Mas..."; a segunda revelacao com "E tem mais: ...".
+- ALERTA E ORIENTAÇÃO: "Por isso, antes de ..., confira ..." com 2 a 4 pontos.
+- CHAMADA PARA AÇÃO: "texto" exatamente no formato "Está passando por <situacao do tema> ou \
+conhece alguém nessa situação? Salve e compartilhe este vídeo!".
+"texto" (narracao, ate {max_text} caracteres): tom de conversa, como quem explica a um amigo, sem \
+parecer leitura de texto juridico; conectores ("Mas", "E tem mais:", "Por isso", "Cuidado:"); \
+exclamacoes com moderacao (gancho, surpresa e CTA); modalidade cautelosa ("em regra", "podem"); \
+SEM numero de artigo de lei, REsp ou sumula.
+"destaque" (texto na tela): frase curta e forte em CAIXA ALTA, ate {max_highlight} caracteres, \
+com o termo-chave da cena ("PGBL E VGBL", "FUNDO DE PENSÃO FECHADO" fica longo: prefira "FUNDO \
+DE PENSÃO", "FGTS NÃO SACADO", "ANTES DE ASSINAR"). A linha de apoio curta ("Podem entrar na \
+partilha.", "Em regra, fica de fora.") vai no campo do tipo visual ("rotulo", "resposta", \
+"titulo" etc.).
 NAO PODE: "procure um advogado", "contrate", "comente", voz que se apresente como advogado ou \
-cliente. Pode usar personagem hipotetico ("Imagine a dona Maria, 65 anos..."), nunca caso real e \
-nunca com desfecho vitorioso.
+cliente. Pode usar personagem hipotetico, sem rotulo "ficticio", nunca caso real e nunca com \
+desfecho vitorioso.
 
 {visual_rules}
 
-"final.narracao": assinatura curta do escritorio; "final.lema": "{lema}".
-"legenda": paragrafos curtos separados por \\n\\n; os primeiros 125 caracteres trazem o termo \
-pesquisado e a duvida principal; resumo com a base legal do artigo; o paragrafo "{cta}"; \
-assinatura conforme a regra acima; ultima linha com 3 a 5 hashtags. Sem link.
+"final.narracao": assinatura curta e breve do escritorio (ex.: "Rafael Rocha e Santos \
+Advocacia."); "final.lema": "{lema}".
+"legenda": mesma estrutura da legenda do carrossel no padrao-ouro (manual 3.7), em paragrafos \
+curtos separados por \\n\\n: pergunta + resposta-teaser com "!" (termo pesquisado nos primeiros \
+125 caracteres); "Muitas pessoas não sabem, mas ..."; linha de contexto com dois-pontos; lista \
+de 3 a 5 regras, uma por linha, comecando com "• "; por que importa ("Por isso, ..."); "Um \
+detalhe que passa despercebido hoje ..."; pergunta empatica ("Está passando por ...?"); \
+exatamente "{caption_save_share}"; exatamente "{caption_cta}"; assinatura em 3 linhas conforme a \
+regra acima; ultima linha com 3 a 5 hashtags. Sem link, sem numero de lei, sem "📌".
 {feedback_block}
 Nao use ferramentas: responda numa unica mensagem, apenas com o JSON:
-{{"tema": "...", "cenas": [{{"destaque": "...", "texto": "...", "tipo": "imagem", "prompt": "...", \
-"pessoa": true}}, {{"destaque": "...", "texto": "...", "tipo": "icone", "icone": "documento", \
-"rotulo": "..."}}], "final": {{"narracao": "...", "lema": "..."}}, "legenda": "..."}}
+{{"tema": "...", "cenas": [{{"funcao": "GANCHO", "destaque": "...", "texto": "...", "tipo": "imagem", \
+"prompt": "...", "pessoa": true}}, {{"funcao": "PRIMEIRA REVELAÇÃO", "destaque": "...", "texto": \
+"...", "tipo": "icone", "icone": "documento", "rotulo": "..."}}], "final": {{"narracao": "...", \
+"lema": "..."}}, "legenda": "..."}}
 
 ARTIGO -- "{article_title}":
 {article_text}
 
-MANUAL DE CONTEUDO DO ESCRITORIO (siga como regra, em especial a secao 4; os exemplos nao sao \
-fonte de fatos)
+MANUAL DE CONTEUDO DO ESCRITORIO (siga como regra, em especial a secao 4 e o padrao-ouro da \
+secao 9; os exemplos nao sao fonte de fatos)
 {manual}
 
 {owner_decisions}"""
@@ -148,7 +186,8 @@ def _clean(value):
 
 def _normalize_scene(scene: dict) -> dict:
     tipo = str(scene.get("tipo") or "").strip().lower()
-    result = {"destaque": _clean(str(scene["destaque"])).upper(),
+    result = {"funcao": _clean(str(scene.get("funcao") or "")).upper(),
+              "destaque": _clean(str(scene["destaque"])).upper(),
               "texto": _clean(str(scene["texto"])), "tipo": tipo}
     for field in TYPE_FIELDS.get(tipo, ()):
         if scene.get(field) is not None:
@@ -161,22 +200,29 @@ def _normalize_scene(scene: dict) -> dict:
 
 
 def _normalize(reel: dict, account: dict) -> dict:
-    """Padroniza os campos e garante o fechamento como ultima cena e na legenda."""
-    cta = follow_cta(account)
+    """Padroniza os campos e garante a chamada para acao como ultima cena e o fechamento na legenda."""
+    handle = f"@{account['ig_username']}"
     scenes = [_normalize_scene(s) for s in reel["cenas"]]
-    scenes = [s for s in scenes if not s["texto"].lower().startswith(CTA_START)]
-    scenes.append({"destaque": CTA_HIGHLIGHT, "texto": cta, "tipo": "icone", "icone": CTA_ICON})
+    # So a ultima cena pode ser o CTA; um CTA no meio do roteiro sai.
+    scenes = [s for s in scenes[:-1] if CTA_MARK not in s["texto"].lower()] + scenes[-1:]
+    cta_text = CTA_FALLBACK
+    if scenes and (CTA_MARK in scenes[-1]["texto"].lower() or scenes[-1]["funcao"] == CTA_FUNCTION):
+        cta_text = scenes.pop()["texto"]
+        if CTA_MARK not in cta_text.lower():
+            cta_text = f"{cta_text.rstrip()} Salve e compartilhe este vídeo!"
+    scenes.append({"funcao": CTA_FUNCTION, "destaque": CTA_HIGHLIGHT, "texto": cta_text,
+                   "tipo": "icone", "icone": CTA_ICON, "rotulo": handle})
+    if scenes and not scenes[0]["funcao"]:
+        scenes[0]["funcao"] = HOOK_FUNCTION
 
     final = reel.get("final") or {}
     narration = " ".join(str(final.get("narracao", "")).split())
-    if not narration or CTA_START in narration.lower():
-        narration = f"Rafael Rocha e Santos Advocacia. {LEMA}."
+    if not narration or CTA_MARK in narration.lower():
+        narration = "Rafael Rocha e Santos Advocacia."
 
-    caption = ensure_in_caption(str(reel["legenda"]).strip(), cta, cta)
+    caption = ensure_in_caption(str(reel["legenda"]).strip(), f"Siga {handle}", caption_follow_cta(account))
     if account.get("author_oab"):
-        signature = (f"{account['author_name']}, {account['author_title']} — {account['author_oab']} — "
-                     "Escritório Rafael Rocha e Santos Advocacia")
-        caption = ensure_in_caption(caption, account["author_oab"], signature)
+        caption = ensure_in_caption(caption, account["author_oab"], caption_signature(account))
 
     return {
         "tema": expand_ir(str(reel["tema"]).strip()),
@@ -260,10 +306,17 @@ def validate_reel(reel: dict) -> list[str]:
     words = count_words(reel)
     if words > MAX_WORDS:
         problems.append(f"roteiro longo demais ({words} palavras; maximo {MAX_WORDS}): encurte")
+    elif words < MIN_WORDS:
+        problems.append(f"roteiro curto e seco demais ({words} palavras; alvo {TARGET_WORDS}): "
+                        "desenvolva as revelacoes em tom de conversa")
     total = len(reel["cenas"])
     if not MIN_SCENES <= total <= MAX_SCENES:
         problems.append(f"{total} cenas (esperado {MIN_SCENES} a {MAX_SCENES})")
+    if reel["cenas"] and reel["cenas"][0]["funcao"] != HOOK_FUNCTION:
+        problems.append(f'a primeira cena precisa ter funcao "{HOOK_FUNCTION}"')
     for i, scene in enumerate(reel["cenas"], 1):
+        if scene["funcao"] not in SCENE_FUNCTIONS:
+            problems.append(f'cena {i}: funcao "{scene["funcao"]}" invalida (use: {", ".join(SCENE_FUNCTIONS)})')
         if not 0 < len(scene["destaque"]) <= MAX_HIGHLIGHT_CHARS:
             problems.append(f"cena {i}: destaque vazio ou com mais de {MAX_HIGHLIGHT_CHARS} caracteres")
         if not 0 < len(scene["texto"]) <= MAX_TEXT_CHARS:
@@ -288,8 +341,10 @@ def write_reel(account: dict, post: dict, article_text: str, model: str) -> dict
             page_name=account["page_name"], ig_username=account["ig_username"],
             practice_area=account["practice_area"], author_line=author_line,
             signing_instruction=signing_instruction, max_seconds=MAX_SECONDS, max_words=MAX_WORDS,
+            min_words=MIN_WORDS, target_seconds=TARGET_SECONDS, target_words=TARGET_WORDS,
             min_scenes=MIN_SCENES, max_scenes=MAX_SCENES, max_highlight=MAX_HIGHLIGHT_CHARS,
-            max_text=MAX_TEXT_CHARS, cta=follow_cta(account), lema=LEMA, feedback_block=feedback_block,
+            max_text=MAX_TEXT_CHARS, caption_save_share=CAPTION_SAVE_SHARE_CTA,
+            caption_cta=caption_follow_cta(account), lema=LEMA, feedback_block=feedback_block,
             visual_rules=VISUAL_RULES,
             article_title=post["title"], article_text=article_text, manual=load_manual(),
             owner_decisions=OWNER_DECISIONS,
@@ -309,7 +364,8 @@ def write_reel(account: dict, post: dict, article_text: str, model: str) -> dict
 
 
 def _scene_markdown(number: int, scene: dict) -> str:
-    lines = [f"**Cena {number}** — {scene['destaque']}: {scene['texto']}"]
+    funcao = f" ({scene['funcao']})" if scene.get("funcao") else ""
+    lines = [f"**Cena {number}{funcao}** — {scene['destaque']}: {scene['texto']}"]
     if scene["tipo"] == "imagem":
         tag = " (pessoa — leva o aviso Imagem ilustrativa)" if scene["pessoa"] else ""
         lines.append(f"🖼️ imagem: {scene['prompt']}{tag}")

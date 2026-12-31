@@ -1,7 +1,7 @@
 # Manual de Conteúdo para Instagram: Carrosséis e Reels sem rosto
 
 **Rafael Rocha e Santos Advocacia (Juiz de Fora-MG)**
-Versão 1.2, 31/12/2026. Status: **aprovado pelo Rafael (decisões da seção 7 registradas)**.
+Versão 1.3, 31/12/2026. Status: **aprovado pelo Rafael (decisões da seção 7 registradas)**.
 
 **Uso:** este manual vale para quem escreve (pessoa ou IA redatora) e para quem revisa (pessoa ou IA revisora). As regras marcadas como **DEVE** e **NÃO PODE** são obrigatórias. As marcadas como **RECOMENDADO** podem ser flexibilizadas com justificativa.
 
@@ -32,7 +32,7 @@ Os temas acima são exemplos das áreas de atuação, não uma lista fechada: ca
 5. **Concreto vence abstrato:** números do artigo, prazos, artigos de lei, situação de pessoa hipotética apresentada com "Imagine…".
 6. **Sem inimigo, sem medo, sem promessa.** Nada de "o INSS tem pavor", "você vai receber R$ X", "garantido".
 7. **Legenda:** os primeiros 125 caracteres trazem o termo que a pessoa pesquisa; 3 a 5 hashtags; link do artigo só no Facebook; QR code no último slide. Assinatura com número da OAB no último slide e na legenda. Fechamento padrão de carrosséis (último slide e legenda) e Reels (cena final e legenda): "Salve e envie a quem precisa saber disso. Siga @<perfil> para mais informações como esta."
-8. **Reels sem rosto:** 25 a 40 s, gancho em até 3 s, ilustração ou animação em vez de tela só de texto, rótulo "Informações de IA" quando houver voz ou imagem de IA. Mesmo tema e artigo do carrossel; voz feminina em previdenciário e família, masculina em tributária e isenção de Imposto de Renda; um a cada dois dias, no início.
+8. **Reels sem rosto:** 25 a 40 s, gancho em até 3 s, imagens fotorrealistas em estilo documental e animações em vez de tela só de texto (4.4), aviso "Imagem ilustrativa" em toda imagem com pessoa, rótulo "Informações de IA" quando houver voz ou imagem de IA. Mesmo tema e artigo do carrossel; voz feminina em previdenciário e família, masculina em tributária e isenção de Imposto de Renda; um a cada dois dias, no início.
 9. **Conteúdo próprio e original.** Nada de repost, marca d'água de outro app ou template copiado.
 10. **Rafael aprova antes de publicar:** carrosséis slide a slide e cada roteiro de Reels. Sem aprovação, não sai.
 
@@ -275,9 +275,9 @@ Princípios de fundo [Heurística]: casar o gancho com o nível de consciência 
 - Lista de 3.
 - Close de documento com **dados fictícios** (carta do INSS, laudo, CDA, certidão).
 - História hipotética aberta com "Imagine…" (mesmas salvaguardas de 3.5).
-- Animação ou ilustração com narração.
+- Imagens fotorrealistas em estilo documental e animações, com narração (4.4).
 
-**NÃO PODE:** avatar fotorrealista que sugira advogado ou cliente inexistente; dramatização de caso real; tela só de texto do início ao fim.
+**NÃO PODE:** avatar ou imagem que se apresente como advogado do escritório ou como cliente real; dramatização de caso real; tela só de texto do início ao fim.
 
 ### 4.2 Roteiro de 25 a 40 s (55 a 95 palavras)
 
@@ -302,9 +302,24 @@ Duração [Evidência, Buffer nov/2026]: 90 a 179 s tiveram +7,4% de alcance e 3
 
 ### 4.4 Imagem
 
-- **Preferível:** ilustração ou animação (isenta da exigência de rótulo de IA realista e mais distinta). [Evidência]
-- Close de documento com dados fictícios, ícones, linha do tempo animada.
+**Decisão do Rafael (31/12/2026):** estilo **documental fotorrealista** (luz natural, cores discretas em azul-marinho e dourado), no lugar de desenho ou cartoon.
+
+- Cada cena do roteiro tem um tipo visual. Imagens: cerca de 30% a 50% das cenas (no mínimo 1, nunca mais de 60%). As demais usam animações: ícone, número, checklist, comparação, lei e pergunta.
+- **DEVE** levar o aviso **"Imagem ilustrativa"** toda imagem com pessoa, inclusive só mãos.
+- **DEVE** ligar o rótulo "Informações de IA" do Instagram ao publicar (já exigido pela voz de IA).
+- **DEVE** revisar cada imagem antes de publicar; a que descumprir o enquadramento abaixo é refeita.
+- Cota gratuita da Cloudflare: cerca de 90 imagens por dia.
 - Evitar vídeo "majoritariamente texto": o texto acompanha a imagem, não a substitui. [Evidência]
+
+**Enquadramento das imagens (DEVE):**
+
+- Uma cena concreta, tirada da situação do artigo (o pedido à imagem é escrito em inglês).
+- Enquadramento discreto: mãos, perfil, de costas, close de documento, calendário, telefone ou mesa.
+- Pessoas hipotéticas e genéricas, com a mesma descrição em todas as cenas da história.
+- Advogado só de costas ou fora de foco.
+- Nunca plano aberto com duas pessoas uma de frente para a outra.
+- Sem texto, letras, números ou logotipos na imagem.
+- Sem dinheiro, vitória ou comemoração; sem lágrimas ou drama; sempre respeitoso.
 
 ### 4.5 Voz de IA e rótulo
 
@@ -326,7 +341,7 @@ Mesmas regras de 3.7: termo de busca nos primeiros 125 caracteres, resumo, base 
 
 - O Reels usa o **mesmo tema e artigo** do carrossel.
 - Frequência: cerca de um Reels por dia ou a cada dois dias; **começar com um a cada dois dias**.
-- **DEVE:** Rafael aprova **cada roteiro** antes da publicação.
+- **DEVE:** Rafael aprova **cada roteiro**, incluindo o tipo visual de cada cena e a descrição das imagens, antes da publicação.
 
 ### 4.9 Checklist do revisor (Reels)
 
@@ -334,7 +349,9 @@ Mesmas regras de 3.7: termo de busca nos primeiros 125 caracteres, resumo, base 
 - [ ] 55 a 95 palavras, 25 a 40 s (ou versão de teste aprovada)?
 - [ ] Mudança visual a cada 2 a 4 s; legendas sincronizadas?
 - [ ] Sem tela só de texto, sem marca d'água, com áudio?
-- [ ] Sem avatar realista de advogado ou cliente?
+- [ ] Nenhuma imagem ou avatar se apresenta como advogado do escritório ou cliente real?
+- [ ] Imagens revisadas uma a uma, dentro do enquadramento de 4.4, sem texto nem logotipo?
+- [ ] Toda imagem com pessoa leva o aviso "Imagem ilustrativa"?
 - [ ] Rótulo "Informações de IA" marcado, se aplicável?
 - [ ] Dados de documentos são fictícios?
 - [ ] CTA informativo, sem captação?
@@ -448,6 +465,9 @@ O TED/OAB-SP (26/06/2025) vedou caso concreto, mesmo anonimizado.
 
 **f) Reels**
 **Decisão:** voz feminina em previdenciário e família; voz masculina em tributária e isenção de Imposto de Renda; mesmo tema e artigo do carrossel; cerca de um por dia ou a cada dois dias (começar a cada dois dias). Rafael aprova cada roteiro de Reels, e os carrosséis slide a slide, antes da publicação.
+
+**g) Imagens dos Reels**
+**Decisão:** estilo documental fotorrealista no lugar de desenho ou cartoon, com o aviso "Imagem ilustrativa" nas imagens com pessoa, o rótulo "Informações de IA" ligado e revisão de cada imagem antes de publicar (ver 4.4).
 
 ---
 

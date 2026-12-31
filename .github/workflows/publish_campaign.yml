@@ -16,6 +16,7 @@ on:
           - previdenciaria
           - isenta
           - tributaria
+          - familia
 
 permissions:
   contents: write

@@ -28,16 +28,24 @@ from datetime import datetime, timezone
 
 from publish_instagram import publish_carousel, publish_facebook_carousel, redact, refresh_page_access_token
 
+ACCOUNTS_CONFIG = os.path.join(os.path.dirname(__file__), "..", "config", "accounts.json")
 DRAFTS_PENDING_DIR = os.path.join(os.path.dirname(__file__), "..", "drafts", "pending")
 DRAFTS_PUBLISHED_DIR = os.path.join(os.path.dirname(__file__), "..", "drafts", "published")
 
 def load_secrets_for_account(account_key: str) -> dict:
+    """IDs da conta: o secret INSTAGRAM_ACCOUNTS_JSON tem prioridade; o que faltar nele
+    (page_id, ig_business_id -- IDs publicos) vem de config/accounts.json."""
     raw = os.environ["INSTAGRAM_ACCOUNTS_JSON"]
-    data = json.loads(raw)
-    for entry in data:
-        if entry["key"] == account_key:
-            return entry
-    raise KeyError(f"Conta '{account_key}' nao encontrada em INSTAGRAM_ACCOUNTS_JSON")
+    entry = next((e for e in json.loads(raw) if e["key"] == account_key), {})
+    with open(ACCOUNTS_CONFIG, encoding="utf-8") as f:
+        config = next((a for a in json.load(f)["accounts"] if a["key"] == account_key), {})
+    result = {**entry, "key": account_key}
+    for field in ("page_id", "ig_business_id"):
+        result[field] = entry.get(field) or config.get(field)
+    if not result["page_id"] or not result["ig_business_id"]:
+        raise KeyError(f"IDs da conta {account_key} não configurados: preencha page_id e "
+                       "ig_business_id em config/accounts.json")
+    return result
 
 def facebook_caption(draft: dict) -> str:
     """No Facebook o link e clicavel, entao carrosseis vindos do blog ganham o link do

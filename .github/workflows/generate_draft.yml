@@ -24,6 +24,7 @@ on:
           - isenta
           - tributaria
           - bancaria
+          - familia
       extra_instruction:
         description: "Instruções de alteração do revisor (em branco = geração normal, novo tema)"
         required: false
@@ -38,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        account_key: [previdenciaria, isenta, tributaria, bancaria]
+        account_key: [previdenciaria, isenta, tributaria, bancaria, familia]
     steps:
       - name: Checkout do repositório
         if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.account_key == '' || github.event.inputs.account_key == 'all' || github.event.inputs.account_key == matrix.account_key }}

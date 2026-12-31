@@ -12,6 +12,7 @@ on:
           - isenta
           - tributaria
           - bancaria
+          - familia
       edited_content:
         description: "JSON com slides e legenda editados (gerado pela prévia editável)"
         required: true

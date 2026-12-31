@@ -12,6 +12,7 @@ on:
           - isenta
           - tributaria
           - bancaria
+          - familia
       approved_content:
         description: "JSON com topic, slides e legenda ja aprovados por Rafael no Cowork"
         required: true

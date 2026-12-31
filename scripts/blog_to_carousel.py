@@ -13,12 +13,16 @@ Fluxo de cada execucao (workflow blog_to_carousel.yml, diario):
   5. Modo "automatico" + aprovado: publica no Instagram e no Facebook.
      Modo "sombra", ou reprovado: deixa em drafts/pending/ e abre uma issue no GitHub
      pedindo a decisao de Rafael (a issue chega por e-mail).
+  6. Fila de artigos antigos (state/backlog.json, {conta: [links em ordem]}): conta sem
+     rascunho pendente e que nao gerou nada nesta execucao recebe o primeiro link ainda nao
+     processado. Artigos novos do feed tem prioridade.
 
 Uso:
   python blog_to_carousel.py             -> execucao normal
   python blog_to_carousel.py --baseline  -> marca todos os artigos atuais do feed como ja
                                             vistos, sem gerar nada (usar uma vez, na instalacao)
-Variavel opcional FORCE_POST_URL: processa esse artigo do feed mesmo que ja registrado.
+Variavel opcional FORCE_POST_URL: processa esse artigo do blog (no feed ou nao) mesmo que ja
+registrado.
 """
 import json
 import os
@@ -29,7 +33,7 @@ from datetime import datetime, timezone
 
 import requests
 
-from blog_source import fetch_article_text, fetch_feed
+from blog_source import fetch_article_text, fetch_feed, fetch_post, normalize_url
 from generate_content import (OWNER_DECISIONS, SYSTEM_PROMPT, _run_claude_code, ensure_in_caption,
                               expand_ir, follow_cta, load_manual, parse_json_reply, signing_rules)
 from publish_draft import facebook_caption
@@ -42,9 +46,13 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PIPELINE_CONFIG = os.path.join(ROOT, "config", "blog_pipeline.json")
 ACCOUNTS_CONFIG = os.path.join(ROOT, "config", "accounts.json")
 STATE_PATH = os.path.join(ROOT, "state", "blog_posts.json")
+BACKLOG_PATH = os.path.join(ROOT, "state", "backlog.json")
 PENDING_DIR = os.path.join(ROOT, "drafts", "pending")
 PAUSE_FILE = os.path.join(ROOT, "PAUSAR")
 MAX_ATTEMPTS = 3
+# Status que impedem a fila de repetir um artigo. "baseline", "ignorado" e "sem_conta" nao
+# geraram carrossel, entao a fila pode processa-los.
+BACKLOG_DONE = {"publicado", "aguardando_aprovacao", "reprovado"}
 
 WRITER_PROMPT_TEMPLATE = """Transforme o artigo do blog abaixo em um carrossel de Instagram \
 (8 a 10 slides) para a conta {page_name} (@{ig_username}), area "{practice_area}". O mesmo \
@@ -389,6 +397,69 @@ def process_post(post, account, cfg, mode) -> str:
     return "aguardando_aprovacao" if review["aprovado"] else "reprovado"
 
 
+def run_post(post, account, cfg, state) -> bool:
+    """Processa um artigo e grava o resultado em state/. False se falhou."""
+    key = account["key"]
+    posts_state = state["posts"]
+    previous = posts_state.get(post["link"]) or {}
+    ok = True
+    try:
+        status = process_post(post, account, cfg, cfg["mode"])
+        posts_state[post["link"]] = {"status": status, "account": key, "title": post["title"], "at": now_iso()}
+    except Exception as e:
+        ok = False
+        record_error(post["link"], post["title"], key, previous, e, posts_state)
+    save_json(STATE_PATH, state)
+    return ok
+
+
+def record_error(link, title, key, previous, error, posts_state):
+    attempts = previous.get("attempts", 0) + 1 if previous.get("status") == "erro" else 1
+    traceback.print_exc()
+    posts_state[link] = {"status": "erro", "account": key, "title": title,
+                         "attempts": attempts, "error": str(error)[:500], "at": now_iso()}
+    if attempts >= MAX_ATTEMPTS:
+        open_issue(f"[{key}] Falha ao gerar carrossel do artigo (desisti após {attempts} tentativas)",
+                   f"Artigo: {link}\n\nÚltimo erro:\n```\n{str(error)[:1500]}\n```")
+
+
+def backlog_done(entry: dict) -> bool:
+    if entry.get("status") == "erro":
+        return entry.get("attempts", 0) >= MAX_ATTEMPTS
+    return entry.get("status") in BACKLOG_DONE
+
+
+def run_backlog(accounts, cfg, state, created: set) -> int:
+    """No maximo um artigo antigo por conta livre. Devolve o numero de falhas."""
+    posts_state = state["posts"]
+    failures = 0
+    for key, urls in load_json(BACKLOG_PATH, {}).items():
+        account = accounts.get(key)
+        if not account or not account.get("enabled", True) or key in created:
+            continue
+        if os.path.exists(os.path.join(PENDING_DIR, f"{key}.json")):
+            continue
+        for url in map(normalize_url, urls):
+            entry = posts_state.get(url) or {}
+            if backlog_done(entry):
+                continue
+            try:
+                post = fetch_post(url)
+            except Exception as e:
+                failures += 1
+                record_error(url, entry.get("title", url), key, entry, e, posts_state)
+                break
+            routed = account_for_post(post, cfg)
+            if routed != key:
+                print(f"[{key}] fila: artigo pulado, a categoria {post['categories']} leva a '{routed}': {url}")
+                continue
+            print(f"[{key}] fila de artigos antigos: {url}")
+            if not run_post(post, account, cfg, state):
+                failures += 1
+            break
+    return failures
+
+
 def main():
     cfg = load_json(PIPELINE_CONFIG)
     accounts = {a["key"]: a for a in load_json(ACCOUNTS_CONFIG)["accounts"]}
@@ -409,11 +480,16 @@ def main():
         return 0
 
     forced = (os.environ.get("FORCE_POST_URL") or "").strip()
-    if forced and not any(p["link"] == forced for p in feed):
-        raise SystemExit(f"FORCE_POST_URL nao esta entre os {len(feed)} artigos mais recentes do feed: {forced}")
+    candidates = list(reversed(feed))
+    if forced:
+        forced = normalize_url(forced)
+        if not any(p["link"] == forced for p in feed):
+            if "/post/" not in forced:
+                raise SystemExit(f"FORCE_POST_URL nao e o link de um artigo do blog: {forced}")
+            candidates = [fetch_post(forced)]
 
     queue: dict[str, list[dict]] = {}
-    for post in reversed(feed):
+    for post in candidates:
         if forced and post["link"] != forced:
             continue
         entry = posts_state.get(post["link"])
@@ -432,25 +508,19 @@ def main():
         queue.setdefault(key, []).append(post)
 
     failures = 0
+    created: set[str] = set()
     for key, posts in queue.items():
         if os.path.exists(os.path.join(PENDING_DIR, f"{key}.json")):
             print(f"[{key}] ja existe rascunho pendente de decisao -- {len(posts)} artigo(s) aguardam a proxima execucao")
             continue
         for post in posts[: cfg["max_per_account_per_run"]]:
-            previous = posts_state.get(post["link"]) or {}
-            try:
-                status = process_post(post, accounts[key], cfg, cfg["mode"])
-                posts_state[post["link"]] = {"status": status, "account": key, "title": post["title"], "at": now_iso()}
-            except Exception as e:
+            if run_post(post, accounts[key], cfg, state):
+                created.add(key)
+            else:
                 failures += 1
-                attempts = previous.get("attempts", 0) + 1 if previous.get("status") == "erro" else 1
-                traceback.print_exc()
-                posts_state[post["link"]] = {"status": "erro", "account": key, "title": post["title"],
-                                             "attempts": attempts, "error": str(e)[:500], "at": now_iso()}
-                if attempts >= MAX_ATTEMPTS:
-                    open_issue(f"[{key}] Falha ao gerar carrossel do artigo (desisti após {attempts} tentativas)",
-                               f"Artigo: {post['link']}\n\nÚltimo erro:\n```\n{str(e)[:1500]}\n```")
-            save_json(STATE_PATH, state)
+
+    if not forced:
+        failures += run_backlog(accounts, cfg, state, created)
 
     save_json(STATE_PATH, state)
     if not queue:

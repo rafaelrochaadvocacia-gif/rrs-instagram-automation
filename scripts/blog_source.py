@@ -9,7 +9,7 @@ import re
 import xml.etree.ElementTree as ET
 from html import unescape
 from html.parser import HTMLParser
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 import requests
 
@@ -34,6 +34,45 @@ def fetch_feed(feed_url: str) -> list[dict]:
             "description": unescape(re.sub(r"<[^>]+>", " ", item.findtext("description") or "")).strip(),
         })
     return posts
+
+
+def normalize_url(url: str) -> str:
+    """Forma do link usada pelo feed (acentos codificados), que e a chave em state/."""
+    return quote(unquote(url.strip()), safe=":/")
+
+
+def parse_post_page(url: str, html: str) -> dict:
+    """Monta, a partir da pagina publicada, o mesmo item que fetch_feed() devolve."""
+    def meta(name):
+        found = re.search(rf'<meta (?:property|name)="{name}" content="([^"]*)"', html)
+        return unescape(found.group(1)).strip() if found else ""
+
+    def plain(fragment):
+        return " ".join(unescape(re.sub(r"<[^>]+>", " ", fragment)).split())
+
+    heading = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S)
+    title = (plain(heading.group(1)) if heading else "") or meta("og:title")
+    if not title:
+        raise RuntimeError(f"Titulo nao encontrado na pagina do artigo: {url}")
+    # O JSON-LD do Wix nao traz a categoria; ela so aparece no rodape do artigo.
+    footer = re.search(r'<ul[^>]*aria-label="Post categories"[^>]*>(.*?)</ul>', html, re.S)
+    items = re.findall(r"<li[^>]*>(.*?)</li>", footer.group(1), re.S) if footer else []
+    return {
+        "link": url,
+        "slug": unquote(url.rstrip("/").rsplit("/", 1)[-1]),
+        "title": title,
+        "categories": [plain(i) for i in items],
+        "pub_date": meta("article:published_time"),
+        "description": meta("description"),
+    }
+
+
+def fetch_post(url: str) -> dict:
+    """Artigo pelo link, para os que ja sairam do feed (que so traz os 20 mais recentes)."""
+    url = normalize_url(url)
+    resp = requests.get(url, headers=HEADERS, timeout=60)
+    resp.raise_for_status()
+    return parse_post_page(url, resp.content.decode("utf-8", errors="replace"))
 
 
 class _ArticleTextParser(HTMLParser):

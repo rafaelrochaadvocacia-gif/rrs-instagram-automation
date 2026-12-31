@@ -5,8 +5,8 @@ campos "voz" e "account_key". O video e gerado localmente, depois que Rafael apr
 """
 import json
 
-from generate_content import (OWNER_DECISIONS, _run_claude_code, ensure_in_caption, follow_cta,
-                              load_manual, parse_json_reply, signing_rules)
+from generate_content import (OWNER_DECISIONS, _run_claude_code, ensure_in_caption, expand_ir,
+                              follow_cta, load_manual, parse_json_reply, signing_rules)
 from review_carousel import NON_READ_TOOLS
 
 WORDS_PER_SECOND = 2.3
@@ -81,7 +81,8 @@ def _normalize(reel: dict, account: dict) -> dict:
     """Padroniza os campos e garante o fechamento como ultima cena e na legenda."""
     cta = follow_cta(account)
     scenes = [
-        {"destaque": " ".join(str(s["destaque"]).split()).upper(), "texto": " ".join(str(s["texto"]).split())}
+        {"destaque": expand_ir(" ".join(str(s["destaque"]).split())).upper(),
+         "texto": expand_ir(" ".join(str(s["texto"]).split()))}
         for s in reel["cenas"]
     ]
     scenes = [s for s in scenes if not s["texto"].lower().startswith(CTA_START)]
@@ -99,10 +100,10 @@ def _normalize(reel: dict, account: dict) -> dict:
         caption = ensure_in_caption(caption, account["author_oab"], signature)
 
     return {
-        "tema": str(reel["tema"]).strip(),
+        "tema": expand_ir(str(reel["tema"]).strip()),
         "cenas": scenes,
-        "final": {"narracao": narration, "lema": str(final.get("lema") or LEMA).strip()},
-        "legenda": caption,
+        "final": {"narracao": expand_ir(narration), "lema": expand_ir(str(final.get("lema") or LEMA).strip())},
+        "legenda": expand_ir(caption),
         "voz": "feminina" if account["key"] in FEMALE_VOICE_ACCOUNTS else "masculina",
         "account_key": account["key"],
     }

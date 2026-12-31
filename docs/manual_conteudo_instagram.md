@@ -1,7 +1,7 @@
 # Manual de Conteúdo para Instagram: Carrosséis e Reels sem rosto
 
 **Rafael Rocha e Santos Advocacia (Juiz de Fora-MG)**
-Versão 1.1, 31/12/2026. Status: **aprovado pelo Rafael (decisões da seção 7 registradas)**.
+Versão 1.2, 31/12/2026. Status: **aprovado pelo Rafael (decisões da seção 7 registradas)**.
 
 **Uso:** este manual vale para quem escreve (pessoa ou IA redatora) e para quem revisa (pessoa ou IA revisora). As regras marcadas como **DEVE** e **NÃO PODE** são obrigatórias. As marcadas como **RECOMENDADO** podem ser flexibilizadas com justificativa.
 
@@ -15,7 +15,7 @@ Versão 1.1, 31/12/2026. Status: **aprovado pelo Rafael (decisões da seção 7 
 | Conta | Tema |
 |---|---|
 | @rrsadvocaciaprevidenciaria | INSS, aposentadoria, BPC/LOAS, auxílio-acidente, revisão de benefícios e de aposentadorias |
-| @rrsadvocacia.isenta | Isenção de IR por doença grave |
+| @rrsadvocacia.isenta | Isenção de Imposto de Renda por doença grave |
 | @rrsadvocaciatributaria | Empresas: reforma tributária, execução fiscal, equiparação hospitalar, regularização de débitos fiscais (dívidas tributárias, parcelamento e transação com a PGFN) |
 | Conta de família (futura) | Divórcio, partilha, pensão alimentícia |
 
@@ -26,15 +26,17 @@ Os temas acima são exemplos das áreas de atuação, não uma lista fechada: ca
 ## 0. Resumo em 10 regras de ouro
 
 1. **Informar, nunca captar.** Todo post explica um direito ou um procedimento; nenhum oferece serviço, preço, consulta ou resultado.
-2. **Slide 1 = título exato do artigo do blog.** Sem reescrever. Só a diagramação muda (dois níveis).
+2. **Capa atrativa em dois níveis**, não o título do artigo: linha principal forte e linha de apoio, só com fatos do artigo. São 3 opções; o revisor indica a melhor e o Rafael decide. O título do artigo abre a legenda.
 3. **Slide 2 é a segunda capa.** Ele precisa segurar quem não arrastou: é lá que entram personagem, número ou pergunta.
 4. **Uma ideia por slide**, no máximo 30 a 40 palavras.
 5. **Concreto vence abstrato:** números do artigo, prazos, artigos de lei, situação de pessoa hipotética apresentada com "Imagine…".
 6. **Sem inimigo, sem medo, sem promessa.** Nada de "o INSS tem pavor", "você vai receber R$ X", "garantido".
 7. **Legenda:** os primeiros 125 caracteres trazem o termo que a pessoa pesquisa; 3 a 5 hashtags; link do artigo só no Facebook; QR code no último slide. Assinatura com número da OAB no último slide e na legenda. Fechamento padrão de carrosséis (último slide e legenda) e Reels (cena final e legenda): "Salve e envie a quem precisa saber disso. Siga @<perfil> para mais informações como esta."
-8. **Reels sem rosto:** 25 a 40 s, gancho em até 3 s, ilustração ou animação em vez de tela só de texto, rótulo "Informações de IA" quando houver voz ou imagem de IA. Mesmo tema e artigo do carrossel; voz feminina em previdenciário e família, masculina em tributária e isenção de IR; um a cada dois dias, no início.
+8. **Reels sem rosto:** 25 a 40 s, gancho em até 3 s, ilustração ou animação em vez de tela só de texto, rótulo "Informações de IA" quando houver voz ou imagem de IA. Mesmo tema e artigo do carrossel; voz feminina em previdenciário e família, masculina em tributária e isenção de Imposto de Renda; um a cada dois dias, no início.
 9. **Conteúdo próprio e original.** Nada de repost, marca d'água de outro app ou template copiado.
 10. **Rafael aprova antes de publicar:** carrosséis slide a slide e cada roteiro de Reels. Sem aprovação, não sai.
+
+**Regra de escrita (DEVE):** escrever sempre **"Imposto de Renda"** por extenso, nunca a sigla "IR": slides, capa, legenda, hashtags e roteiro de Reels. IRPJ e IRRF são outras siglas e continuam permitidas.
 
 ---
 
@@ -121,7 +123,7 @@ Base: CED (Resolução 02/2015, arts. 39 a 47), Provimento 205/2021 e Cartilha C
 | "Você vai receber R$ 5 mil" | "Auxílio-acidente: como a lei calcula o valor" |
 | "Comente APOSENTADORIA que te mando no direct" | "Salve este checklist para conferir seu CNIS" |
 | "BPC garantido mesmo sem contribuir" | "BPC não exige contribuição, mas tem requisitos. Veja quais" |
-| "Pare de pagar IR agora!" | "Doença grave e IR: quem a lei isenta, e sobre quais rendimentos" |
+| "Pare de pagar Imposto de Renda agora!" | "Doença grave e Imposto de Renda: quem a lei isenta, e sobre quais rendimentos" |
 | "Sua clínica está jogando dinheiro fora" | "Equiparação hospitalar: sua clínica cumpre os requisitos?" |
 | "Livre-se da execução fiscal" | "Citado em execução fiscal? O prazo para pagar ou garantir é de 5 dias" |
 | "A reforma vai quebrar sua empresa" | "CBS em 2027: o que revisar em preços e contratos" |
@@ -137,18 +139,27 @@ Base: CED (Resolução 02/2015, arts. 39 a 47), Provimento 205/2021 e Cartilha C
 
 ### 3.1 Capa (slide 1)
 
-**Regra do Rafael (DEVE):** o slide 1 traz o **título exato do artigo do blog**. Não reescrever, não encurtar, não trocar palavras.
+**Regra do Rafael (DEVE):** a capa **não** é o título do artigo. Ela precisa ser atrativa, em **dois níveis**:
+- **Linha principal** (nível 1, fonte grande): forte, com até cerca de 10 palavras.
+- **Linha de apoio** (nível 2, fonte menor): faz a pessoa arrastar.
 
-**Diagramação RECOMENDADA em dois níveis:**
-- Trecho **antes dos dois-pontos** em fonte grande (nível 1).
-- Trecho **depois dos dois-pontos** em fonte menor, logo abaixo (nível 2).
-- Título sem dois-pontos: tudo em nível 1; se passar de 12 palavras, quebrar a linha no ponto de leitura natural, sem alterar texto.
-- Rodapé discreto: "Arraste →" e contador (1/9).
-- Sem foto dos advogados na capa por enquanto (ver 7d).
+Só com fatos do artigo (fato, número, prazo, a dúvida do cliente) e dentro da OAB: sem promessa, sem medo, sem inimigo.
 
-Exemplo com título hipotético "Auxílio-acidente: quem tem direito e como a lei calcula o valor":
-- Nível 1: **Auxílio-acidente**
-- Nível 2: quem tem direito e como a lei calcula o valor
+**Três opções (DEVE):** o redator entrega 3 capas, cada uma com uma fórmula diferente entre as cinco abaixo. O revisor avalia as três, aponta a que estiver fora das regras e escolhe a melhor, com o motivo em uma linha. O Rafael pode ficar com a escolhida, trocar por outra ou editar.
+
+| Fórmula | Linha principal | Linha de apoio |
+|---|---|---|
+| Situação + virada | BPC negado por renda? | A conta do INSS pode ser conferida |
+| Pergunta do cliente | Curei o câncer. Perco a isenção? | Veja o que a jurisprudência do STJ diz |
+| Número ou prazo | 5 dias depois da citação | O que a empresa precisa decidir na execução fiscal |
+| Mito x verdade | A pensão acaba aos 18 anos? | Não de forma automática: entenda o que diz o STJ |
+| Personagem | Imagine a dona Maria, 65 anos | O BPC foi negado. Por onde começar a conferir? |
+
+Os exemplos mostram o formato e não são fonte de fatos.
+
+**Onde fica o título do artigo:** na primeira linha da legenda ("📌 <título do artigo>"); no último slide permanece o bloco "Leia o artigo completo" junto do QR code.
+
+**Diagramação:** rodapé discreto com o contador (1/9) e a seta de arrastar. Sem foto dos advogados na capa por enquanto (ver 7d).
 
 [Observação] Capas em dois níveis aparecem nos carrosséis de melhor desempenho (@yasmimceccon, @prof.fabianatome, @nathfinancas).
 
@@ -163,13 +174,13 @@ O slide 2 DEVE usar **uma** destas aberturas:
 - **Mito comum:** "Muita gente acha que a pensão acaba aos 18 anos."
 - **Virada:** "Isso não é automático."
 
-NÃO PODE: repetir o título, começar com "Neste post vamos falar sobre…", definir o instituto de forma abstrata ("O BPC é um benefício assistencial previsto na Lei…").
+NÃO PODE: repetir a capa, começar com "Neste post vamos falar sobre…", definir o instituto de forma abstrata ("O BPC é um benefício assistencial previsto na Lei…").
 
 ### 3.3 Estrutura slide a slide (modelo de 8 a 10 slides)
 
 | Slide | Função | Conteúdo |
 |---|---|---|
-| 1 | Capa | Título exato do artigo, dois níveis |
+| 1 | Capa | Linha principal + linha de apoio (3.1) |
 | 2 | Segunda capa | Personagem, número, pergunta ou mito |
 | 3 | Contexto | Por que isso importa / a situação comum |
 | 4 | Regra | O que a lei diz, com artigo citado |
@@ -217,7 +228,7 @@ Princípios de fundo [Heurística]: casar o gancho com o nível de consciência 
 ### 3.7 Legenda
 
 - **Primeiros 125 caracteres** (antes do "mais"): o termo pesquisado + a dúvida principal. Ex.: "Isenção de imposto de renda por doença grave: quem é aposentado e teve câncer pode pedir, mesmo depois da cura?"
-- **Estrutura:** (1) abertura com termo de busca; (2) 3 a 6 linhas resumindo o conteúdo, com a base legal; (3) fechamento padrão: "Salve e envie a quem precisa saber disso. Siga @<perfil> para mais informações como esta."; (4) assinatura da conta, com número da OAB (tabela abaixo).
+- **Primeira linha (DEVE):** "📌 <título do artigo>". **Estrutura em seguida:** (1) abertura com termo de busca; (2) 3 a 6 linhas resumindo o conteúdo, com a base legal; (3) fechamento padrão: "Salve e envie a quem precisa saber disso. Siga @<perfil> para mais informações como esta."; (4) assinatura da conta, com número da OAB (tabela abaixo).
 - **Hashtags:** 3 a 5, específicas (#isencaoimpostoderenda, #bpcloas, #execucaofiscal). Nada de #advogado genérico em excesso.
 - **Link do artigo:** só na legenda do Facebook. No Instagram, o caminho é o QR code no último slide.
 - NÃO PODE: emojis em excesso (máximo 3), caixa alta em frase inteira, promessa, preço.
@@ -231,12 +242,15 @@ Princípios de fundo [Heurística]: casar o gancho com o nível de consciência 
 | @rrsadvocaciaprevidenciaria | Dra. Fernanda Santos, Advogada Especialista em Direito Previdenciário — OAB/MG 199.347 |
 | Conta de família (futura) | Dra. Fernanda Santos, Advogada com atuação em Direito de Família — OAB/MG 199.347 |
 
-**NÃO PODE:** chamar alguém de "especialista" em área fora destes títulos (ex.: nunca "especialista em isenção de IR" ou "especialista em Direito de Família"). Títulos: Dr. Rafael Rocha é pós-graduado em Direito Tributário, Direito Público, Planejamento Tributário e Processo Tributário; Dra. Fernanda Santos Rocha é pós-graduada em Direito Previdenciário e Planejamento Previdenciário.
+**NÃO PODE:** chamar alguém de "especialista" em área fora destes títulos (ex.: nunca "especialista em isenção de Imposto de Renda" ou "especialista em Direito de Família"). Títulos: Dr. Rafael Rocha é pós-graduado em Direito Tributário, Direito Público, Planejamento Tributário e Processo Tributário; Dra. Fernanda Santos Rocha é pós-graduada em Direito Previdenciário e Planejamento Previdenciário.
 
 ### 3.8 Checklist do revisor (carrossel)
 
-- [ ] Slide 1 é idêntico ao título do artigo (letra por letra)?
-- [ ] Slide 2 funciona sozinho e não repete o título?
+- [ ] Capa em dois níveis (principal até cerca de 10 palavras + apoio), só com fatos do artigo, sem promessa, medo ou inimigo?
+- [ ] 3 opções de capa, com fórmulas diferentes, e a melhor indicada com motivo (3.1)?
+- [ ] Legenda abre com o título do artigo?
+- [ ] "Imposto de Renda" por extenso em todos os textos, nunca "IR"?
+- [ ] Slide 2 funciona sozinho e não repete a capa?
 - [ ] Uma ideia por slide, até 40 palavras?
 - [ ] Todo número e prazo está no artigo e confere com a lei?
 - [ ] Personagem apresentado com "Imagine…", genérico, sem caso real, sem desfecho vitorioso nem valores recebidos?
@@ -295,7 +309,7 @@ Duração [Evidência, Buffer nov/2026]: 90 a 179 s tiveram +7,4% de alcance e 3
 ### 4.5 Voz de IA e rótulo
 
 - Voz de IA permitida, natural, sem imitar pessoa real.
-- **DEVE** usar voz **feminina** nas contas previdenciária e de família e voz **masculina** nas contas tributária e de isenção de IR.
+- **DEVE** usar voz **feminina** nas contas previdenciária e de família e voz **masculina** nas contas tributária e de isenção de Imposto de Renda.
 - **DEVE** ativar o rótulo "Informações de IA" sempre que houver áudio, imagem ou vídeo realista gerado por IA. O rótulo não reduz alcance; a falta dele exclui das recomendações. [Evidência]
 - NÃO PODE: voz que se apresente como advogado ou cliente ("Eu, como seu advogado…", "Eu consegui meu benefício…").
 
@@ -333,7 +347,7 @@ Mesmas regras de 3.7: termo de busca nos primeiros 125 caracteres, resumo, base 
 
 ## 5. Exemplos por área
 
-Os títulos abaixo são **títulos de artigo hipotéticos**: na prática, o slide 1 sempre copia o título real do artigo.
+Os textos abaixo são **hipotéticos** e ilustram a capa em dois níveis (linha principal / linha de apoio); na prática, cada capa sai dos fatos do artigo real.
 
 ### 5.1 Previdenciário
 
@@ -347,10 +361,10 @@ Os títulos abaixo são **títulos de artigo hipotéticos**: na prática, o slid
 
 **Gancho de Reels:** "O auxílio-acidente pode ser pago junto com o salário. Pouca gente sabe disso."
 
-### 5.2 Isenção de IR por doença grave
+### 5.2 Isenção de Imposto de Renda por doença grave
 
 **Carrossel A**
-- Slide 1: **Isenção de IR por doença grave** / quem a lei isenta e sobre quais rendimentos
+- Slide 1: **Isenção de Imposto de Renda por doença grave** / quem a lei isenta e sobre quais rendimentos
 - Slide 2: "Imagine um aposentado que fez tratamento de câncer ou tem cardiopatia grave. A lei isenta a aposentadoria dele. Só que isso não é automático."
 
 **Carrossel B**
@@ -433,7 +447,7 @@ O TED/OAB-SP (26/06/2025) vedou caso concreto, mesmo anonimizado.
 **Decisão:** não usar.
 
 **f) Reels**
-**Decisão:** voz feminina em previdenciário e família; voz masculina em tributária e isenção de IR; mesmo tema e artigo do carrossel; cerca de um por dia ou a cada dois dias (começar a cada dois dias). Rafael aprova cada roteiro de Reels, e os carrosséis slide a slide, antes da publicação.
+**Decisão:** voz feminina em previdenciário e família; voz masculina em tributária e isenção de Imposto de Renda; mesmo tema e artigo do carrossel; cerca de um por dia ou a cada dois dias (começar a cada dois dias). Rafael aprova cada roteiro de Reels, e os carrosséis slide a slide, antes da publicação.
 
 ---
 

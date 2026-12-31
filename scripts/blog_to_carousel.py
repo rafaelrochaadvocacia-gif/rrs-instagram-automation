@@ -31,7 +31,7 @@ import requests
 
 from blog_source import fetch_article_text, fetch_feed
 from generate_content import (OWNER_DECISIONS, SYSTEM_PROMPT, _run_claude_code, ensure_in_caption,
-                              follow_cta, load_manual, parse_json_reply, signing_rules)
+                              expand_ir, follow_cta, load_manual, parse_json_reply, signing_rules)
 from publish_draft import facebook_caption
 from publish_instagram import redact, upload_to_cloudinary
 from reel_script import reel_markdown, write_reel
@@ -59,18 +59,23 @@ interessante para quem rola o feed -- o carrossel nao precisa (nem deve) resumir
 Regra de assinatura da legenda: {signing_instruction}
 
 LEGENDA (campo "caption"), em paragrafos curtos separados por linha em branco (\\n\\n):
-(1) abertura: os primeiros 125 caracteres trazem o termo que a pessoa pesquisa e a duvida \
+(0) primeira linha, sozinha: "📌 {article_title}"; (1) abertura: os primeiros 125 caracteres trazem o termo que a pessoa pesquisa e a duvida \
 principal; (2) 3 a 6 linhas resumindo o conteudo, com a base legal que consta no artigo; (3) este \
 paragrafo, exatamente assim: "{cta}"; (4) uma frase avisando que o artigo completo esta no blog e \
 pode ser lido pelo QR Code do ultimo slide; (5) assinatura conforme a regra acima, com o numero da \
 OAB; (6) ultima linha com 3 a 5 hashtags especificas. Nao coloque link nem endereco de site na \
 legenda.
 
-SLIDES: slide 1 e a capa e e fixo: o titulo do artigo, exatamente como escrito abaixo, com body \
-vazio. Titulo da capa: "{article_title}". Devolva o slide 1 no JSON mesmo assim (o conteudo dele \
-sera substituido pelo titulo). Do slide 2 em diante, continue naturalmente a partir desse titulo, \
-respondendo a pergunta ou expectativa que ele abre, sem repetir o titulo. O slide 2 e a \
-"segunda capa" e deve funcionar sozinho: uma pessoa hipotetica apresentada com "Imagine...", um \
+CAPA (campo "cover_options"): a capa NAO e o titulo do artigo. Escreva 3 opcoes de capa atrativas, \
+cada uma com uma formula DIFERENTE, escolhida entre: "situação + virada", "pergunta do cliente", \
+"número ou prazo", "mito x verdade", "personagem" ("Imagine a dona Maria, 65 anos..."). Cada opcao \
+tem dois niveis: "main", linha principal forte, de ate 10 palavras; e "sub", linha de apoio curta \
+que faz a pessoa arrastar. Use somente fatos do artigo (fato, numero, prazo, a duvida do cliente), \
+dentro das regras da OAB: sem promessa, sem medo, sem inimigo.
+
+SLIDES: o slide 1 e a capa, montada automaticamente a partir da opcao escolhida pelo revisor: \
+devolva-o no JSON com headline e body vazios. O slide 2 deve funcionar com qualquer uma das 3 \
+opcoes, sem repetir a capa. Ele e a "segunda capa" e deve funcionar sozinho: uma pessoa hipotetica apresentada com "Imagine...", um \
 numero concreto do artigo ou a propria pergunta do cliente. Slides do meio: headline curto + body \
 de 1-2 frases, UMA ideia por slide, no maximo 30 a 40 palavras por slide (headline + body). \
 Numeros, prazos e artigos de lei somente os que estao no artigo. Sem medo, sem inimigo, sem \
@@ -83,7 +88,9 @@ repita a assinatura.
 {feedback_block}
 Nao use ferramentas: responda diretamente, numa unica mensagem, apenas com o JSON.
 Formato de resposta (JSON estrito, sem markdown):
-{{"topic": "tema em poucas palavras", "slides": [{{"headline": "...", "body": "..."}}], "caption": "..."}}
+{{"topic": "tema em poucas palavras", "cover_options": [{{"formula": "...", "main": "...", "sub": "..."}}], \
+"slides": [{{"headline": "...", "body": "..."}}], "caption": "..."}}
+"cover_options" tem exatamente 3 itens.
 
 ARTIGO -- "{article_title}":
 {article_text}
@@ -133,6 +140,18 @@ def account_for_post(post: dict, cfg: dict) -> str | None:
     return None
 
 
+def cover_slide(option: dict) -> dict:
+    return {"headline": option["main"], "sub": option["sub"], "body": ""}
+
+
+def title_first(caption: str, title: str) -> str:
+    """O titulo do artigo (que nao e mais a capa) abre a legenda."""
+    first, _, rest = caption.strip().partition("\n")
+    if first.lstrip("📌 ").strip() in (title, expand_ir(title)):
+        caption = rest.strip()
+    return f"📌 {title}\n\n{caption.strip()}"
+
+
 def write_carousel(account, post, article_text, model, previous=None, feedback=""):
     author_line, signing_instruction = signing_rules(account)
     feedback_block = ""
@@ -158,10 +177,21 @@ def write_carousel(account, post, article_text, model, previous=None, feedback="
     ))
     if not 5 <= len(content.get("slides", [])) <= 10:
         raise ValueError(f"Redator devolveu {len(content.get('slides', []))} slides (esperado 8 a 10)")
-    content["slides"][0] = {"headline": post["title"], "body": ""}
+    options = content.get("cover_options") or []
+    options = [{k: expand_ir(" ".join(str(o.get(k) or "").split())) for k in ("formula", "main", "sub")}
+               for o in options[:3]]
+    if len(options) != 3 or not all(o["main"] and o["sub"] for o in options):
+        raise ValueError("Redator nao devolveu 3 opcoes de capa com linha principal e linha de apoio")
+    content["cover_options"] = options
+    content["topic"] = expand_ir(content.get("topic") or post["title"])
+    for slide in content["slides"]:
+        for k in ("headline", "body"):
+            slide[k] = expand_ir(slide.get(k) or "")
+    content["slides"][0] = cover_slide(options[0])
     cta = follow_cta(account)
     content["slides"][-1]["body"] = cta
-    content["caption"] = ensure_in_caption(content["caption"], cta, cta)
+    caption = title_first(content["caption"], post["title"])
+    content["caption"] = expand_ir(ensure_in_caption(caption, cta, cta))
     content["qr_url"] = post["link"]
     return content
 
@@ -204,9 +234,26 @@ def review_markdown(review: dict) -> str:
     return "\n".join(lines)
 
 
-def slides_copy_markdown(slides: list[dict]) -> str:
+def cover_options_markdown(draft: dict) -> str:
+    review = draft["review"]
+    flags = {f["indice"]: f["motivo"] for f in review.get("cover_flags", [])}
+    lines = ["### Capa — 3 opções"]
+    for i, o in enumerate(draft["cover_options"]):
+        line = f"{i + 1}. **{o['formula']}** — {o['main']} / {o['sub']}"
+        if i == draft["cover_best"]:
+            line += f"\n   ⭐ escolhida pelo revisor: {review.get('cover_reason') or 'sem justificativa'}"
+        if i in flags:
+            line += f"\n   ⚠️ fora das regras, segundo o revisor: {flags[i]}"
+        lines.append(line)
+    lines.append("\nRafael, você pode escolher outra opção ou editar o texto da capa.")
+    return "\n".join(lines)
+
+
+def slides_copy_markdown(slides: list[dict], first: int = 1) -> str:
     lines = []
-    for i, slide in enumerate(slides, 1):
+    for i, slide in enumerate(slides[first - 1:], first):
+        if slide.get("sub"):
+            slide = {**slide, "body": slide["sub"]}
         headline, body = (" ".join((slide.get(k) or "").split()) for k in ("headline", "body"))
         lines.append(f"**Slide {i}:** {headline}" + (f" — {body}" if body else ""))
     return "\n\n".join(lines)
@@ -237,7 +284,9 @@ def draft_issue_body(draft: dict, reason: str) -> str:
 Enquanto este rascunho estiver pendente, nenhum outro carrossel desta conta é gerado.
 
 ### Copy para aprovação
-{slides_copy_markdown(draft['slides'])}
+{cover_options_markdown(draft)}
+
+{slides_copy_markdown(draft['slides'], first=2)}
 
 ### Legenda do Instagram
 ```
@@ -269,7 +318,17 @@ def process_post(post, account, cfg, mode) -> str:
             os.makedirs(out_dir)
             image_paths = render_carousel(content, account, out_dir)
             verify_qr(image_paths[-1], post["link"])
-            review = review_carousel(account, post, article_text, content, image_paths, cfg["reviewer_model"])
+            # As 3 capas sao renderizadas para o revisor escolher vendo o resultado.
+            cover_paths = [
+                render_carousel({**content, "slides": [cover_slide(o)] + content["slides"][1:]}, account,
+                                os.path.join(out_dir, f"capa{i}"), only_cover=True)[0]
+                for i, o in enumerate(content["cover_options"])
+            ]
+            review = review_carousel(account, post, article_text, content,
+                                     cover_paths + image_paths[1:], cfg["reviewer_model"])
+            best = review["cover_best"]
+            content["slides"][0] = cover_slide(content["cover_options"][best])
+            image_paths[0] = cover_paths[best]
             rounds.append(review)
             print(f"[{key}] revisao {round_no + 1}: {'aprovado' if review['aprovado'] else 'reprovado'} -- {review.get('resumo', '')}")
             if review["aprovado"] or round_no == cfg["review_max_rounds"]:
@@ -286,6 +345,8 @@ def process_post(post, account, cfg, mode) -> str:
         "ig_username": account["ig_username"],
         "topic": content.get("topic", post["title"]),
         "slides": content["slides"],
+        "cover_options": content["cover_options"],
+        "cover_best": review["cover_best"],
         "caption": content["caption"],
         "qr_url": post["link"],
         "image_urls": image_urls,

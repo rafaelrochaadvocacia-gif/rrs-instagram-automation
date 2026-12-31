@@ -34,9 +34,16 @@ slide; legenda com link ou endereco de site (o artigo e indicado so pelo QR Code
 - "ajuste": melhoraria a publicacao, mas nao impede (gancho mais forte, frase mais curta, \
 hashtag melhor).
 
-CAPA: o headline do slide 1 e o proprio titulo do artigo, escolhido pelo escritorio. Nao aponte \
-o tamanho nem a redacao dele como problema; continue apontando se ele estiver cortado ou ilegivel \
-na imagem.
+CAPA: a capa nao e o titulo do artigo. O redator manda 3 opcoes ("cover_options"), cada uma com \
+linha principal ("main", ate cerca de 10 palavras) e linha de apoio ("sub"); as 3 primeiras imagens \
+sao essas capas renderizadas. Avalie as 3 (fidelidade ao artigo, OAB, atratividade, layout) e \
+escolha a melhor: "cover_best" e o indice dela (0, 1 ou 2), com "cover_reason" em uma linha. Liste \
+em "cover_flags" toda opcao fora das regras. Opcao fora das regras que nao foi a escolhida e \
+"ajuste" (onde: "capa opcao 1", "capa opcao 2" ou "capa opcao 3"); so e "bloqueante" se nenhuma das \
+3 puder ser publicada.
+
+IMPOSTO DE RENDA: a sigla "IR" isolada em qualquer texto (capa, slide, legenda, hashtag ou imagem) \
+e problema "bloqueante": o correto e "Imposto de Renda" por extenso. IRPJ e IRRF sao permitidas.
 
 REGRAS DA OAB (Estatuto, Codigo de Etica e Disciplina, Provimento 205/2021): proibido \
 prometer ou insinuar resultado ("garantimos", "voce vai ganhar", "com certeza consegue"); \
@@ -64,8 +71,11 @@ texto do slide. O conteudo do QR Code ja e verificado por outro meio.
 
 Responda SOMENTE com JSON valido, sem markdown:
 {"aprovado": true|false,
+ "cover_best": 0|1|2,
+ "cover_reason": "uma linha",
+ "cover_flags": [{"indice": 0|1|2, "motivo": "uma linha"}],
  "nota": 0-10,
- "problemas": [{"onde": "slide N" | "legenda" | "geral", "gravidade": "bloqueante" | "ajuste",
+ "problemas": [{"onde": "slide N" | "capa opcao N" | "legenda" | "geral", "gravidade": "bloqueante" | "ajuste",
    "descricao": "o que esta errado", "correcao": "como corrigir, de forma concreta"}],
  "resumo": "1-2 frases com o parecer geral"}
 "aprovado" so pode ser true se nao houver nenhum problema bloqueante."""
@@ -76,7 +86,8 @@ CONTA: {page_name} (@{ig_username}) -- area: {practice_area}
 {author_line}
 Regra de assinatura da legenda: {signing_instruction}
 
-IMAGENS RENDERIZADAS (abra todas com Read, nesta ordem):
+IMAGENS RENDERIZADAS (abra todas com Read, nesta ordem; as 3 primeiras sao as opcoes de capa, \
+indices 0, 1 e 2, e as seguintes sao os slides 2 em diante):
 {image_list}
 
 CARROSSEL (texto dos slides e legenda):
@@ -102,7 +113,8 @@ def review_carousel(account: dict, post: dict, article_text: str, content: dict,
         signing_instruction=signing_instruction,
         image_list="\n".join(f"{i}. {p}" for i, p in enumerate(image_paths, 1)),
         carousel_json=json.dumps(
-            {"slides": content["slides"], "caption": content["caption"]}, ensure_ascii=False, indent=2
+            {"cover_options": content["cover_options"], "slides_2_em_diante": content["slides"][1:],
+             "caption": content["caption"]}, ensure_ascii=False, indent=2
         ),
         article_title=post["title"],
         article_text=article_text,
@@ -122,7 +134,16 @@ def review_carousel(account: dict, post: dict, article_text: str, content: dict,
     problems = review.get("problemas") or []
     blocking = [p for p in problems if p.get("gravidade") == "bloqueante"]
     review["problemas"] = problems
-    review["aprovado"] = bool(review.get("aprovado")) and not blocking
+    flags = [f for f in review.get("cover_flags") or [] if isinstance(f, dict) and f.get("indice") in (0, 1, 2)]
+    flagged = {f["indice"] for f in flags}
+    best = review.get("cover_best")
+    valid = best in (0, 1, 2) and best not in flagged
+    if not valid:
+        best = next((i for i in (0, 1, 2) if i not in flagged), 0)
+        review["cover_reason"] = "o revisor não indicou uma opção válida; adotada a primeira sem ressalva"
+    review["cover_best"] = best
+    review["cover_flags"] = flags
+    review["aprovado"] = bool(review.get("aprovado")) and not blocking and len(flagged) < 3
     return review
 
 

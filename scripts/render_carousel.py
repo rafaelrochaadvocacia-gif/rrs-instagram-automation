@@ -278,14 +278,17 @@ def _cover_type(headline):
     return "23px", "1.14"
 
 
-def _cover_headline(headline, color):
-    """Capa em dois niveis: titulo com ": " vira linha principal (ate os dois-pontos) e
-    sublinha menor; sem dois-pontos, um nivel so. O texto nao muda."""
-    head, colon, sub = headline.partition(": ")
-    main = head + ":" if colon else headline
+def _cover_headline(headline, color, sub=None):
+    """Capa em dois niveis: linha principal (headline) e sublinha menor (sub). Sem o campo
+    "sub", titulo com ": " e dividido nos dois-pontos; sem dois-pontos, um nivel so."""
+    main = headline
+    if sub is None:
+        head, colon, sub = headline.partition(": ")
+        if colon:
+            main = head + ":"
     size, line_height = _cover_type(main)
     sub_html = ""
-    if colon:
+    if sub:
         ratio = 0.65 if len(sub) <= 70 else 0.62 if len(sub) <= 95 else 0.60
         # Peso 500: so ha Poppins 400/500/700 embutidas (600 sairia em negrito).
         sub_html = (
@@ -296,7 +299,7 @@ def _cover_headline(headline, color):
     return main, size, line_height, sub_html
 
 
-def _slide_html(index, total, headline, body, account, palette, fonts, cover_is_dark=False, qr_url=None):
+def _slide_html(index, total, headline, body, account, palette, fonts, cover_is_dark=False, qr_url=None, sub=None):
     is_first = index == 0
     is_last = index == total - 1
     has_author = bool(account.get("author_name"))
@@ -347,8 +350,7 @@ def _slide_html(index, total, headline, body, account, palette, fonts, cover_is_
     line_height = "1.16"
     subline_html = ""
     if is_first:
-        # A capa leva o titulo do artigo na integra (60-120 caracteres).
-        headline, headline_size, line_height, subline_html = _cover_headline(headline, heading_color)
+        headline, headline_size, line_height, subline_html = _cover_headline(headline, heading_color, sub)
 
     wrap = "text-wrap:balance;" if is_first else ""
 
@@ -407,7 +409,7 @@ def _slide_html(index, total, headline, body, account, palette, fonts, cover_is_
 </body></html>"""
 
 
-def render_carousel(content, account, output_dir):
+def render_carousel(content, account, output_dir, only_cover=False):
     os.makedirs(output_dir, exist_ok=True)
     slides = content["slides"]
     total = len(slides)
@@ -428,10 +430,10 @@ def render_carousel(content, account, output_dir):
             viewport={"width": VIEW_W, "height": VIEW_H},
             device_scale_factor=SCALE,
         )
-        for i, slide in enumerate(slides):
+        for i, slide in enumerate(slides[:1] if only_cover else slides):
             slide_html = _slide_html(
                 i, total, slide["headline"], slide.get("body", ""), account, palette, fonts,
-                cover_is_dark=cover_is_dark, qr_url=content.get("qr_url"),
+                cover_is_dark=cover_is_dark, qr_url=content.get("qr_url"), sub=slide.get("sub"),
             )
             page.set_content(slide_html, wait_until="load")
             page.wait_for_timeout(150)

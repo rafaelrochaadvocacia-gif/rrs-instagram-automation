@@ -24,6 +24,7 @@ Saida: dict com:
 """
 import json
 import os
+import re
 import random
 import subprocess
 
@@ -38,13 +39,25 @@ ficticio"; nunca caso real e nunca desfecho vitorioso.
 configurado na conta esta autorizado, inclusive quando diz "Especialista".
 - O fechamento "Salve e envie a quem precisa saber disso. Siga @<usuario da conta> para mais \
 informacoes como esta." (no ultimo slide e na legenda do carrossel, na ultima cena e na legenda \
-do Reels) e obrigatorio e permitido: e informativo e nao oferece servico."""
+do Reels) e obrigatorio e permitido: e informativo e nao oferece servico.
+- Escreva SEMPRE "Imposto de Renda" por extenso, nunca a sigla "IR", em qualquer texto (capa, \
+slides, legenda, hashtags e roteiro do Reels). IRPJ e IRRF sao outras siglas e podem ser usadas."""
 
 
 def follow_cta(account: dict) -> str:
     """Fechamento padrao do carrossel e do Reels (decisao do Rafael)."""
     return ("Salve e envie a quem precisa saber disso. "
             f"Siga @{account['ig_username']} para mais informações como esta.")
+
+
+def expand_ir(text: str) -> str:
+    """Rede de seguranca: troca a sigla "IR" isolada por "Imposto de Renda" (IRPJ, IRRF e
+    enderecos de site ficam como estao)."""
+    return re.sub(
+        r"(https?://\S+|www\.\S+)|#IR\b|\bIR\b",
+        lambda m: m.group(1) or ("#ImpostoDeRenda" if m.group(0).startswith("#") else "Imposto de Renda"),
+        text,
+    )
 
 
 def ensure_in_caption(caption: str, needle: str, paragraph: str) -> str:

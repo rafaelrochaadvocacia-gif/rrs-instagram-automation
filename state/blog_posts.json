@@ -108,10 +108,10 @@
       "at": "2026-11-24T00:04:57+00:00"
     },
     "https://www.rochaesantosadvocacia.com.br/post/pens%C3%A3o-aliment%C3%ADcia-%C3%A9-isenta-de-imposto-de-renda": {
-      "status": "sem_conta",
+      "status": "aguardando_aprovacao",
       "account": "familia",
       "title": "Pensão Alimentícia É Isenta de Imposto de Renda? O Que o STF Decidiu e Como Recuperar o Que Foi Pago (2026)",
-      "at": "2026-11-19T02:24:18+00:00"
+      "at": "2027-01-01T22:49:12+00:00"
     },
     "https://www.rochaesantosadvocacia.com.br/post/bloqueio-teimosinha": {
       "status": "aguardando_aprovacao",
@@ -220,6 +220,12 @@
       "account": "familia",
       "title": "Previdência Privada Entra na Partilha? O Que o STJ Decide Sobre PGBL, VGBL e FGTS no Divórcio (2026)",
       "at": "2026-12-31T21:59:05+00:00"
+    },
+    "https://www.rochaesantosadvocacia.com.br/post/c%C3%A1lculo-da-aposentadoria-por-invalidez": {
+      "status": "ignorado",
+      "title": "Cálculo da Aposentadoria por Invalidez: Por Que o Valor Ficou em 60% e Quando Ele Pode Chegar a 100% (2026)",
+      "categories": [],
+      "at": "2027-01-01T22:47:44+00:00"
     }
   }
 }

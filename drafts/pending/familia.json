@@ -1,0 +1,223 @@
+{
+  "account_key": "familia",
+  "page_name": "RRS Advocacia de Família",
+  "ig_username": "rrsadvocaciadefamilia",
+  "topic": "Pensão alimentícia e Imposto de Renda",
+  "diagnostico": {
+    "publico": "Mães e pais que recebem pensão alimentícia em nome próprio ou dos filhos, muitas vezes após o divórcio, e também quem paga pensão.",
+    "duvida_central": "A pensão alimentícia paga Imposto de Renda e é possível pedir de volta o que foi pago?",
+    "equivoco_comum": "Lançar a pensão como rendimento tributável porque o programa sugeria assim antes de 2022.",
+    "informacao_surpreendente": "A decisão do STF também vale para o passado, dentro do prazo para pedir a devolução.",
+    "consequencia_pratica": "Um lançamento no campo errado pode ter gerado imposto sem necessidade, e o prazo corre declaração por declaração.",
+    "acao": "Conferir as declarações anteriores e os documentos da pensão, salvar e compartilhar o conteúdo."
+  },
+  "slides": [
+    {
+      "headline": "Pensão alimentícia paga Imposto de Renda?",
+      "sub": "Declarações antigas podem ter um valor lançado no lugar errado.",
+      "body": ""
+    },
+    {
+      "headline": "Vamos a um exemplo?",
+      "body": "Clara recebe R$ 2.000 por mês de pensão para o filho de 9 anos desde o divórcio.\n\nPor quatro anos seguidos, declarou o dinheiro como rendimento tributável, porque era assim que o programa propunha.\n\nAté que uma amiga comentou sobre uma decisão do STF, e surgiu a dúvida:\n\n**Será que Clara pagou imposto sem precisar?**"
+    },
+    {
+      "headline": "O que o STF decidiu sobre a pensão?",
+      "body": "O STF afastou o Imposto de Renda sobre a pensão alimentícia decorrente do direito de família.\n\nIsso alcança, em regra, a pensão fixada em decisão judicial, acordo homologado ou escritura pública.\n\nMas atenção ao tipo de verba: a pensão por morte do INSS, por exemplo, segue regras próprias.\n\n**Por isso, o primeiro passo é saber qual pensão você recebe.**"
+    },
+    {
+      "headline": "Mas por que ela não é tributada?",
+      "body": "O Imposto de Renda recai sobre ganho. Já a pensão serve para sustentar quem depende dela.\n\nAlém disso, esse dinheiro já saiu da renda de quem paga. Cobrar também de quem recebe seria tributar duas vezes.\n\n**Ou seja, pensão não é acréscimo de patrimônio: é sustento.**"
+    },
+    {
+      "headline": "Sem imposto, mas ainda precisa declarar",
+      "body": "A pensão deve aparecer na ficha de Rendimentos Isentos e Não Tributáveis, no tipo “Pensão Alimentícia”.\n\nE atenção: o beneficiário é quem consta na ação ou na escritura. Pode ser o filho menor, mesmo que o dinheiro seja pago ao responsável.\n\n**O campo e o beneficiário precisam estar corretos na declaração.**"
+    },
+    {
+      "headline": "E quem paga a pensão perde a dedução?",
+      "body": "Não. A decisão do STF não mexeu no direito de quem paga.\n\nA pensão fixada em decisão judicial, acordo homologado ou escritura pública continua podendo ser deduzida no Imposto de Renda.\n\nJá um simples acerto para dividir despesas nem sempre é pensão alimentícia.\n\n**Os dois lados convivem: quem paga pode deduzir, e quem recebe não tributa.**"
+    },
+    {
+      "headline": "E o imposto que já foi pago?",
+      "body": "A União tentou fazer a decisão valer só dali para a frente, mas o STF não aceitou.\n\nPor isso, é possível pedir a devolução do que foi pago a mais. O prazo geral é de cinco anos, contado em regra da data de cada pagamento.\n\n**Cada ano que passa pode deixar uma declaração fora do pedido.**"
+    },
+    {
+      "headline": "Um erro antigo pode passar despercebido",
+      "body": "Imagine entregar a declaração deste ano do jeito certo e nunca revisar as anteriores.\n\nUm valor lançado como tributável pode continuar lá. Nesse caso, é possível retificar ano a ano e pedir o que foi pago a mais.\n\nSe a Receita negar, existe o caminho judicial, que também tem prazo.\n\n**Corrigir daqui para a frente não revisa o que ficou para trás.**"
+    },
+    {
+      "headline": "Antes de retificar a declaração, confira:",
+      "body": "✔ A decisão, o acordo ou a escritura que fixou a pensão.\n✔ Os comprovantes de recebimento.\n✔ As declarações dos últimos cinco anos e os recibos.\n✔ Em qual ficha a pensão foi lançada.\n✔ Quem consta como beneficiário.\n✔ Quando o imposto de cada ano foi pago.\n\n**Não há um valor padrão a recuperar: cada declaração precisa ser analisada.**"
+    },
+    {
+      "headline": "Pensão é sustento, e os detalhes importam!",
+      "body": "Saber onde declarar a pensão e revisar os anos anteriores ajuda a identificar se houve imposto pago sem necessidade. A discussão é com a Receita Federal, e o valor da pensão continua o mesmo.\n\n**Recebe pensão alimentícia?** Não deixe de verificar como ela foi lançada em cada declaração.\n\nSalve este conteúdo e compartilhe com quem precisa saber disso.\n\nSiga @rrsadvocaciadefamilia para mais informações sobre seus direitos."
+    }
+  ],
+  "cover_options": [
+    {
+      "formula": "pergunta do público",
+      "main": "Pensão alimentícia paga Imposto de Renda?",
+      "sub": "Declarações antigas podem ter um valor lançado no lugar errado."
+    },
+    {
+      "formula": "mito x verdade",
+      "main": "Pensão alimentícia é rendimento tributável?",
+      "sub": "Em regra, não: entenda o que o STF decidiu."
+    },
+    {
+      "formula": "número ou prazo",
+      "main": "Pensão e Imposto de Renda: atenção aos 5 anos",
+      "sub": "O prazo para pedir devolução corre declaração por declaração."
+    }
+  ],
+  "cover_best": 0,
+  "caption": "Pensão alimentícia paga Imposto de Renda? Em regra, quem recebe não paga!\n\nMuitas pessoas não sabem, mas a pensão do direito de família precisa ser declarada, só que como rendimento isento e não tributável.\n\nAlguns cuidados que também contam:\n\n• O STF não limitou a não incidência a um valor máximo de pensão.\n• O filho só pode entrar como dependente se a declaração usar as deduções legais e ele não tiver declaração própria.\n• A declaração retificadora é feita ano a ano, no mesmo modelo de dedução da original.\n• Quem paga a pensão pode ter dedução própria para despesas médicas e escolares previstas na decisão ou no acordo, e a escolar tem limite.\n\nPor isso, antes de alterar qualquer declaração, é importante reunir o documento que fixou a pensão, os comprovantes e os recibos.\n\nUm detalhe que passa despercebido hoje pode fazer diferença no que ainda é possível pedir de volta, já que o prazo corre separadamente para cada ano.\n\nEstá passando por essa dúvida sobre a pensão dos seus filhos? A análise pode mostrar se há ou não algum valor a recuperar.\n\nSalve este conteúdo e compartilhe com quem precisa dessa informação.\n\nSiga @rrsadvocaciadefamilia para acompanhar mais conteúdos sobre Direito de Família.\n\nDra. Fernanda Santos\nAdvogada com atuação em Direito de Família\nOAB/MG 199.347\n\n#pensaoalimenticia #impostoderenda #declaracaodeimpostoderenda #direitodefamilia #divorcio",
+  "qr_url": "https://www.rochaesantosadvocacia.com.br/post/pens%C3%A3o-aliment%C3%ADcia-%C3%A9-isenta-de-imposto-de-renda",
+  "image_urls": [
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798843724/gytgzgqvcepavfwkfmgb.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798843724/wdtsatpfrgovgnklp5vi.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798843725/c2djj6lehg72e5mvr0cr.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798843726/b3gwodxndjbxqkqg2qj2.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798843727/yl8qbcfmy5wwhgjwqnov.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798843728/kzdtjrvnuy1gr4w6mije.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798843728/oxhprwiufqmbcjal9kdl.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798843729/lio7mkgvpkcjctkk9soq.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798843730/v7lwk1mclvutk6pdqwse.png",
+    "https://res.cloudinary.com/ydunkkl0/image/upload/v1798843731/pszhakgwtidp3xwgi9gk.png"
+  ],
+  "generated_at": "2027-01-01T22:48:51+00:00",
+  "origin": "blog",
+  "mode": "sombra",
+  "source_post": {
+    "title": "Pensão Alimentícia É Isenta de Imposto de Renda? O Que o STF Decidiu e Como Recuperar o Que Foi Pago (2026)",
+    "link": "https://www.rochaesantosadvocacia.com.br/post/pens%C3%A3o-aliment%C3%ADcia-%C3%A9-isenta-de-imposto-de-renda",
+    "categories": [
+      "Direito de Família",
+      "Divórcio"
+    ]
+  },
+  "review": {
+    "aprovado": true,
+    "cover_best": 0,
+    "cover_reason": "É a pergunta que o público realmente pesquisa, em linguagem simples, e a linha de apoio mostra o que está em jogo sem entregar a resposta.",
+    "cover_flags": [],
+    "nota": 8.7,
+    "problemas": [
+      {
+        "onde": "slide 8",
+        "gravidade": "ajuste",
+        "descricao": "A história de Clara começa no slide 2 e não é retomada, então a dúvida em negrito fica sem fechamento narrativo.",
+        "correcao": "Retomar a personagem sem desfecho vitorioso. Ex.: trocar a abertura por 'Imagine que Clara entregue a declaração deste ano do jeito certo, mas nunca revise as anteriores.'"
+      },
+      {
+        "onde": "slide 6",
+        "gravidade": "ajuste",
+        "descricao": "A frase em negrito 'quem recebe não tributa' está sem a ressalva 'em regra', usada na capa opção 2, no slide 3 e na legenda. O artigo traz a mesma frase, por isso não há contradição.",
+        "correcao": "Usar: '**Os dois lados convivem: quem paga pode deduzir, e quem recebe, em regra, não tributa.**'"
+      },
+      {
+        "onde": "slide 8",
+        "gravidade": "ajuste",
+        "descricao": "'Existe o caminho judicial, que também tem prazo' é vago: o leitor fica sem saber qual é o prazo, embora o artigo o informe.",
+        "correcao": "Usar: 'Se a Receita negar o pedido, a lei dá dois anos para levar a negativa à Justiça.'"
+      },
+      {
+        "onde": "capa opcao 0",
+        "gravidade": "ajuste",
+        "descricao": "A linha de apoio é um pouco genérica: 'um valor lançado no lugar errado' não deixa claro que se trata da própria pensão.",
+        "correcao": "Usar: 'Em declarações antigas, ela pode ter sido lançada no lugar errado.'"
+      },
+      {
+        "onde": "legenda",
+        "gravidade": "ajuste",
+        "descricao": "A lista é apresentada como 'Alguns cuidados que também contam:', mas o primeiro item (ausência de valor máximo) é uma regra, não um cuidado.",
+        "correcao": "Trocar a introdução por 'Alguns pontos que também contam:'."
+      },
+      {
+        "onde": "slide 9",
+        "gravidade": "ajuste",
+        "descricao": "Os ícones de check do 4º e do 5º item aparecem levemente cortados na base. O texto está íntegro e legível.",
+        "correcao": "Aumentar um pouco a altura da linha ou o espaço inferior dos itens de uma só linha na renderização."
+      }
+    ],
+    "resumo": "Carrossel fiel ao artigo, dentro das regras da OAB e no nível do padrão-ouro, com explicações claras, legenda completa, assinatura correta e imagens legíveis. A nota não é maior porque a história de Clara não é retomada depois do slide 2 e alguns trechos podem ser mais precisos; nada impede a publicação."
+  },
+  "review_rounds": 1,
+  "reel": {
+    "tema": "Pensão alimentícia e Imposto de Renda: o que saber ao declarar",
+    "cenas": [
+      {
+        "funcao": "GANCHO",
+        "destaque": "PENSÃO PAGA IMPOSTO?",
+        "texto": "Pensão alimentícia paga Imposto de Renda? Cuidado: o campo errado pode gerar imposto sem necessidade!",
+        "tipo": "imagem",
+        "prompt": "Documentary photo, close-up of a Brazilian woman's hands holding a pen over a tax form on a kitchen table, laptop and calendar beside, soft natural light, muted navy and gold tones, no readable text, no logos",
+        "pessoa": true
+      },
+      {
+        "funcao": "PRIMEIRA REVELAÇÃO",
+        "destaque": "SUSTENTO, NÃO GANHO",
+        "texto": "Em regra, quem recebe pensão do direito de família não paga esse imposto sobre ela. Para o STF, é sustento, não ganho.",
+        "tipo": "imagem",
+        "prompt": "Documentary photo, a Brazilian woman's hands packing a child's school backpack with notebooks on a dining table, soft morning light, muted navy and gold tones, discreet framing, no text, no logos",
+        "pessoa": true
+      },
+      {
+        "funcao": "QUEBRA DE EXPECTATIVA",
+        "destaque": "PRECISA DECLARAR",
+        "texto": "Mas sem imposto não significa sem declarar! O valor vai nos rendimentos isentos e não tributáveis.",
+        "tipo": "comparacao",
+        "esquerda": {
+          "titulo": "Tributáveis",
+          "texto": "Não é o lugar da pensão do direito de família."
+        },
+        "direita": {
+          "titulo": "Isentos e não tributáveis",
+          "texto": "Tipo “Pensão Alimentícia”, com beneficiário, pagador e valor."
+        }
+      },
+      {
+        "funcao": "SEGUNDA REVELAÇÃO",
+        "destaque": "IMPOSTO JÁ PAGO",
+        "texto": "E tem mais: quem já pagou sobre a pensão pode pedir de volta, em regra, em até cinco anos!",
+        "tipo": "numero",
+        "numero": "5",
+        "unidade": "anos",
+        "rotulo": "Em regra, contados do pagamento.",
+        "em": "cinco"
+      },
+      {
+        "funcao": "ALERTA E ORIENTAÇÃO",
+        "destaque": "ANTES DE CORRIGIR",
+        "texto": "Por isso, antes de corrigir, confira a decisão ou o acordo, os comprovantes e as declarações. Cada ano tem seu prazo.",
+        "tipo": "checklist",
+        "titulo": "Confira:",
+        "itens": [
+          "Decisão, acordo ou escritura da pensão",
+          "Comprovantes de recebimento",
+          "Declarações e recibos dos anos em questão",
+          "A data de pagamento do imposto"
+        ]
+      },
+      {
+        "funcao": "CHAMADA PARA AÇÃO",
+        "destaque": "SALVE E COMPARTILHE!",
+        "texto": "Está passando por dúvidas sobre pensão no Imposto de Renda ou conhece alguém nessa situação? Salve e compartilhe este vídeo!",
+        "tipo": "icone",
+        "icone": "salvar",
+        "rotulo": "@rrsadvocaciadefamilia"
+      }
+    ],
+    "final": {
+      "narracao": "Rafael Rocha e Santos Advocacia.",
+      "lema": "Informação para proteger os seus direitos"
+    },
+    "legenda": "Pensão alimentícia paga Imposto de Renda? Para quem recebe, em regra, não!\n\nMuitas pessoas não sabem, mas o valor precisa aparecer na declaração, mesmo sem ser tributado.\n\nNa pensão do direito de família:\n\n• Ela pode ser fixada em decisão judicial, acordo homologado ou escritura pública.\n• O valor vai na ficha de rendimentos isentos e não tributáveis.\n• O beneficiário é quem consta na ação ou na escritura, mesmo que seja um filho menor.\n• Quem paga a pensão fixada dessas formas continua podendo deduzir.\n• O imposto pago sobre ela pode ser pedido de volta, em regra, dentro de cinco anos do pagamento.\n\nPor isso, é importante conferir como a pensão foi lançada nas declarações anteriores.\n\nUm detalhe que passa despercebido hoje pode fazer diferença: o prazo corre separadamente para cada declaração.\n\nEstá passando por essa dúvida na hora de declarar? Reunir a decisão ou o acordo e as declarações ajuda a analisar cada ano.\n\nSalve este conteúdo e compartilhe com quem precisa dessa informação.\n\nSiga @rrsadvocaciadefamilia para acompanhar mais conteúdos sobre Direito de Família.\n\nDra. Fernanda Santos\nAdvogada com atuação em Direito de Família\nOAB/MG 199.347\n\n#pensaoalimenticia #impostoderenda #direitodefamilia #declaracaodeimpostoderenda",
+    "voz": "feminina",
+    "account_key": "familia",
+    "palavras": 118,
+    "duracao_estimada_s": 51
+  },
+  "issue_number": 10
+}
